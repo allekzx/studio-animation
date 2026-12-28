@@ -1,7 +1,7 @@
 import numpy as np,struct,json,sys,os
 from skimage.measure import marching_cubes
 from scipy.ndimage import gaussian_filter,map_coordinates
-rng=np.random.default_rng(4);os.makedirs('mesh',exist_ok=True)
+rng=np.random.default_rng(4);MESH=os.environ.get('MESH','mesh');os.makedirs(MESH,exist_ok=True)
 # ---- SDF
 L=lambda *a:np.sqrt(sum(x*x for x in a))
 def ell(P,c,r,rx=0,ry=0,rz=0):
@@ -40,7 +40,7 @@ def build(name,f,lo,hi,res,color,uv=None,ao=(.012,.03,.07,.13),aos=1.0,keep=None
     t=t[:,::-1] if np.einsum('ij,ij->i',np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),n[t[:,0]]).mean()<0 else t
     save(name,v,n,c,uv(v) if uv else np.zeros((len(v),2)),t);return v,n
 def save(name,v,n,c,u,t):
-    with open(f'mesh/{name}.bin','wb') as f:
+    with open(f'{MESH}/{name}.bin','wb') as f:
         f.write(struct.pack('<II',len(v),len(t)*3))
         for a in(v,n,c,u):f.write(np.asarray(a,'<f4').tobytes())
         f.write(np.asarray(t,'<u4').tobytes())
@@ -75,5 +75,5 @@ def hcol(h,n,var=.18):
 def heightmap(f,name,x,y,z0,z1):
     X,Y=np.meshgrid(x,y,indexing='xy');z=np.full(X.shape,z1);
     for _ in range(90):z=z-np.clip(f([X,Y,z]),-.02,.02)*.8
-    json.dump(dict(x0=float(x[0]),x1=float(x[-1]),y0=float(y[0]),y1=float(y[-1]),n=len(x),m=len(y),z=[round(float(q),4) for q in z.ravel()]),open(f'mesh/{name}.json','w'))
+    json.dump(dict(x0=float(x[0]),x1=float(x[-1]),y0=float(y[0]),y1=float(y[-1]),n=len(x),m=len(y),z=[round(float(q),4) for q in z.ravel()]),open(f'{MESH}/{name}.json','w'))
 sx=lambda P:[abs(P[0]),P[1],P[2]]

@@ -2,7 +2,7 @@ import * as T from 'three';
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {tex,V} from './models.js';
 export const GEO={};const HM={};
-export const loadGeo=N=>Promise.all(N.map(async n=>{const b=await(await fetch(`mesh/${n}.bin`)).arrayBuffer();const[a,m]=new Uint32Array(b,0,2);const g=new T.BufferGeometry();let o=8;for(const[k,s]of[['position',3],['normal',3],['color',3],['uv',2]]){g.setAttribute(k,new T.BufferAttribute(new Float32Array(b,o,a*s),s));o+=a*s*4}g.setIndex(new T.BufferAttribute(new Uint32Array(b,o,m),1));g.computeBoundingSphere();GEO[n]=g}));
+export const loadGeo=N=>Promise.all(N.map(async n=>{const b=await(await fetch(`${globalThis.MESH||'mesh'}/${n}.bin`)).arrayBuffer();const[a,m]=new Uint32Array(b,0,2);const g=new T.BufferGeometry();let o=8;for(const[k,s]of[['position',3],['normal',3],['color',3],['uv',2]]){g.setAttribute(k,new T.BufferAttribute(new Float32Array(b,o,a*s),s));o+=a*s*4}g.setIndex(new T.BufferAttribute(new Uint32Array(b,o,m),1));g.computeBoundingSphere();GEO[n]=g}));
 export const stdBG=(...a)=>{const m=std(...a);FG.splice(FG.indexOf(m),1);return m};
 export async function load(){const N='m_head m_hair m_top m_browL m_browR m_mouL m_mouR m_robe m_collar m_belt m_pocket m_pj m_legs m_slip l_head l_side l_back l_topf l_topb l_browL l_browR l_sweat l_coll l_jean l_shoe hand g_body g_wingL g_wingR g_head g_jaw g_body_lo g_wingL_lo g_wingR_lo g_head_lo g_jaw_lo'.split(' ');
 await loadGeo(N);
@@ -35,6 +35,7 @@ const inner=(U)=>{const m=reg(new T.MeshStandardMaterial({color:'#ffffff',roughn
 const add=(p,g,m)=>{const o=new T.Mesh(typeof g=='string'?GEO[g]:g,m);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 const hairM=()=>std({vertexColors:true,roughness:.95,envMapIntensity:.55},.3);
 export const hairM2=()=>{const k=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.06;')};k.k='h2';return std({vertexColors:true,roughness:.95,envMapIntensity:0},.35,'1.2,1.4,1.5',k)};
+export const matte={v:1};
 const S24=new T.SphereGeometry(1,40,28),S12=new T.SphereGeometry(1,16,12);
 function irisTex(c1,c2){return tex(512,256,(c,w,h)=>{// projection equirect centrée sur +z : u=.25 ; on peint par anneaux via latitude polaire (sphère tournée)
  c.fillStyle='#f7f1ec';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fbf7f3');g.addColorStop(.35,'#f6eee8');g.addColorStop(.6,'#e9c9c0');c.fillStyle=g;c.fillRect(0,0,w,h);
