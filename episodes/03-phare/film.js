@@ -56,34 +56,39 @@ const SH=[
 [e.noir+2.0,[-.32,1.46,3.95],[.2,1.2,0],32,0,{to:[[-.1,1.44,3.1],[.13,1.22,0]]}],
 [1e9]];
 // ================= jeu de Nora. gy/gp : où elle regarde (monde) ; hw : tête (monde) ; g : corps (monde). Ressorts : yeux > tête > corps
-const REST=()=>[V(-.17,.722,.335),V(.2,.722,.335)],FLAT=[1.5708,0,3.1416];
+const REST=()=>[V(-.17,.722,.335),V(.2,.722,.335)],
+// orientation d'une main : où pointent les doigts (f), vers où regarde la paume (p). En quaternion : le poignet prend toujours le chemin court.
+ ORI=(f,p)=>{const y=f.clone().normalize().negate(),z=p.clone().addScaledVector(y,-p.dot(y)).normalize(),x=y.clone().cross(z);return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z)).toArray()},
+ FLAT=ORI(V(0,0,1),V(0,-1,0)),TOP=ORI(V(0,-.22,1),V(0,-1,-.22)),
+ WB=(v,g=.83)=>v.clone().applyAxisAngle(V(0,1,0),g),                    // repère du corps tourné vers la porte
+ COEUR=WB(V(.02,.87,.2)),QC=ORI(WB(V(.82,.5,.12)),WB(V(.1,0,-1)));   // main sur la poitrine
 const YR=.62,YC=-.48,YD=2.45;                                  // radio, lentille, porte
 const knob=th=>V(-.34,.659+.088+.196*Math.cos(th),.36+.196*Math.sin(th)),TH0=.38,TH1=-.85;
 const grip=th=>knob(th).add(V(0,.008,-.07));
 function pose(t){const z={open:.88,low:.1,bi:-.1,bh:0,smile:0,gy:0,gp:0,hw:0,hx:.02,hz:0,g:0,lean:0};let h=REST(),q=[FLAT,FLAT];
  const lk=(y,p,k=.75,b=.28)=>{z.gy=y;z.gp=p;z.hw=y*k;z.g=y*b};
- if(t<l0('r2',.2)){const s=t>l0('n1',.35);lk(YR,s?-.12:-.3);z.hx=s?.03:.12;z.bi=s?.12:0;z.open=.82;if(t>l1('n1',-.7))lk(.12,.05);if(t>l0('n1',0)&&t<l1('n1',.1)){h[1]=V(.15,.84,.36);q[1]=[-1.1,0,.5]}}
+ if(t<l0('r2',.2)){const s=t>l0('n1',.35);lk(YR,s?-.12:-.3);z.hx=s?.03:.12;z.bi=s?.12:0;z.open=.82;if(t>l1('n1',-.7))lk(.12,.05);if(t>l0('n1',0)&&t<l1('n1',.1)){h[1]=V(.23,.81,.35);q[1]=ORI(V(.3,.5,.8),V(.25,-.8,.6))}}
  else if(t<l0('n2',.55)){lk(YR,-.3);z.hx=.1;z.open=.8;z.bi=.15}
  else if(t<l0('r3',.3)){lk(YR,-.22);z.hx=.06;z.hz=-.07;z.bi=-.12;z.bh=.004;z.open=.92;z.lean=.05}
  else if(t<l1('r3',.0)){lk(YR,-.25);z.hx=.07;z.hz=-.05;z.open=.92;z.bi=-.15}
  else if(t<e.pas1+.12){z.open=1.0;z.low=0;z.bi=-.28;z.bh=.008;lk(.25,-.05,.6,.15);z.smile=-.3}
- else if(t<l0('n3',.25)){const k=t-e.pas1;lk(YD,.0,.72,.33);z.open=1.05;z.low=0;z.bi=-.35;z.bh=.01;z.smile=-.5;z.lean=-.03;h[0]=V(-.02,.93,.2);q[0]=[-.3,0,-2.2]}
- else if(t<e.escfin){const s=t>l0('n3',.05)&&t<l1('n3',.1);lk(YD,s?.02:.0,.74,.36);z.open=.96;z.bi=-.3;z.smile=-.4;z.hx=-.02;h[0]=V(-.02,.93,.2);q[0]=[-.3,0,-2.2]}
+ else if(t<l0('n3',.25)){const k=t-e.pas1;lk(YD,.0,.72,.33);z.open=1.05;z.low=0;z.bi=-.35;z.bh=.01;z.smile=-.5;z.lean=-.03;h[0]=COEUR;q[0]=QC}
+ else if(t<e.escfin){const s=t>l0('n3',.05)&&t<l1('n3',.1);lk(YD,s?.02:.0,.74,.36);z.open=.96;z.bi=-.3;z.smile=-.4;z.hx=-.02;h[0]=COEUR;q[0]=QC}
  else if(t<l0('r5',.35)){lk(YC,.25,.7,.2)}
  else if(t<l0('n5',.25)){const u=t<l1('r5',-.5);lk(u?YR:YC,u?-.2:.22,.7,.2);z.open=u?.9:1.02;z.bi=u?-.05:-.3;z.bh=u?0:.012;z.smile=-.4;if(!u)z.low=0}
  else if(t<e.porte-.55){lk(YR,-.2);z.open=1;z.bi=-.36;z.smile=-.5;z.hx=.04}
- else if(t<e.levier-.55){lk(YD,-.05,.72,.33);z.open=1.06;z.low=0;z.bi=-.35;z.bh=.012;z.smile=-.7;h[0]=V(-.02,.93,.2);q[0]=[-.3,0,-2.2]}
- else if(t<e.noir+.35){lk(-.42,-.62,.8,.12);z.hx=.2;z.open=.82;z.bi=.22;z.smile=-.6;z.lean=.07;const u=ss((t-e.levier)/(e.noir-e.levier));h[0]=grip(mix(TH0,TH1,u));q[0]=[1.35,0,3.1416]}
- else{const k=t-e.noir;lk(0,.04,.8,.2);z.open=.98;z.low=0;z.bi=-.34;z.smile=-.4;h[0]=grip(TH1);q[0]=[1.35,0,3.1416];
+ else if(t<e.levier-.55){lk(YD,-.05,.72,.33);z.open=1.06;z.low=0;z.bi=-.35;z.bh=.012;z.smile=-.7;h[0]=COEUR;q[0]=QC}
+ else if(t<e.noir+.35){lk(-.42,-.62,.8,.12);z.hx=.2;z.open=.82;z.bi=.22;z.smile=-.6;z.lean=.07;const u=ss((t-e.levier)/(e.noir-e.levier));h[0]=grip(mix(TH0,TH1,u));if(t<e.levier-.32)h[0].add(V(.03,.07,.03));q[0]=TOP}
+ else{const k=t-e.noir;lk(0,.04,.8,.2);z.open=.98;z.low=0;z.bi=-.34;z.smile=-.4;h[0]=grip(TH1);q[0]=TOP;
   if(k>1.1)lk(.35,.0,.7,.12);if(k>2.2)lk(-.3,.02,.7,.1);if(k>3.3)lk(.05,.02);
-  if(k>1.6){h[0]=REST()[0];q[0]=FLAT}
+  if(k>1.45){h[0]=grip(TH1).add(V(.07,.07,.06));q[0]=FLAT}if(k>1.72){h[0]=REST()[0];q[0]=FLAT}
   if(t>l0('n4',.2)&&t<l1('n4',.6)){z.hz=.05;z.bi=-.4;lk(YR,-.2,.6,.15)}
   if(t>=l1('n4',.6)){lk(.04,.02);z.open=.86;z.bi=-.24;z.smile=.1}
   if(t>e.yeux+.7){z.open=1;z.bi=-.36;z.smile=-.4;lk(.0,.02)}
   if(t>L.r6.start+.1){z.open=1.14;z.low=0;z.bh=.02;z.bi=-.55;z.smile=-.9;lk(.0,.0);z.gy=t>e.carton+.3?.5:0;z.gp=t>e.carton+.3?.35:0;z.lean=.02;h=[V(-.17,.722,.335),V(.2,.722,.335)]}}
  return{f:[z.open,z.low,z.gy,z.gp,z.bi,z.bh,z.smile,z.hw,z.hx,z.hz,z.g,z.lean],h,r:q}}
 function bake(fn,lead=.05){const HZ=240,sub=8,out=[],FQ=[8,6,7,7,4.2,4.2,4.5,2.1,2.4,2.0,1.15,1.1],ZT=[.95,.95,1,1,.7,.7,.85,.78,.75,.7,.95,.95],nf=12;let x=null,v=null;
- for(let n=0;n<TL.N;n++){for(let q=0;q<sub;q++){const p=fn(Math.min(TL.dur-.001,n/30+q/HZ+lead)),tg=[...p.f,...p.h[0].toArray(),...p.h[1].toArray(),...p.r[0],...p.r[1]];
+ for(let n=0;n<TL.N;n++){for(let q=0;q<sub;q++){const p=fn(Math.min(TL.dur-.001,n/30+q/HZ+lead)),tg=[...p.f,...p.h[0].toArray(),...p.h[1].toArray(),...p.r[0],...p.r[1]];if(x)for(const o of[18,22]){let d=0;for(let i=0;i<4;i++)d+=tg[o+i]*x[o+i];if(d<0)for(let i=0;i<4;i++)tg[o+i]*=-1}
   if(!x){x=tg.slice();v=x.map(()=>0)}for(let i=0;i<x.length;i++){const w=6.2832*(i<nf?FQ[i]:2.3),z=i<nf?ZT[i]:.88;v[i]+=(w*w*(tg[i]-x[i])-2*z*w*v[i])/HZ;x[i]+=v[i]/HZ}}out.push({x:x.slice(),v:v.slice()})}return out}
 const BA=bake(pose);
 // cheveux : pendule amorti entraîné par la rotation réelle de la tête
@@ -134,8 +139,8 @@ function draw(t30){const t=t30,n=Math.round(t*30),i=seg(t),s=SH[i],o5=s[5]||{},s
  {const sac=.035*Math.sin(Math.floor(t*1.9)*12.9),lx=cl((gy-gw-hr)/.62+sac,-1,1),ly=cl((gp+hx)/.55+sac*.4,-.9,.9);A.ey.set(lx,ly,Math.min(1.12,open*1.02)*bl,Math.max(0,low)+Math.max(0,sm)*.35,bi*.5);A.U.S.value.set(Math.max(0,sm)+en[0]*.22,0);
   A.br.forEach((b,k)=>{const sd=k?1:-1;b.rotation.z=sd*bi*.8;b.position.set(sd*(SJ.E[0]-Math.max(0,bi)*.012),SJ.by+bh*1.5+en[0]*.007-(1-bl)*.005,.168)});A.mo.set(Math.min(1,en[0]*1.18),en[1],sm*1.25)}
  // mains : cibles fixes dans la pièce, converties dans le repère du corps -> elles restent posées
- const inv=A.G.matrixWorld.clone().invert(),HD=[V(x[12],x[13],x[14]),V(x[15],x[16],x[17])];A.arms.forEach((m,k)=>{const sh=A.sh[k].clone().multiply(V(1,1+br,1)).applyEuler(new T.Euler(lean,0,0)),rt=x.slice(18+k*3,21+k*3);rt[2]-=0;const p=HD[k].clone().applyMatrix4(inv);const q=[rt[0],rt[1]-0,rt[2]];m.set(sh,p,V(k?.8:-.8,-.35,-.6),q,1);
-  if(Math.abs(q[0])>1.1){const wq=new T.Quaternion().setFromEuler(new T.Euler(...q)),gq=new T.Quaternion().setFromEuler(new T.Euler(0,gw,0)).invert();m.h.quaternion.copy(gq.multiply(wq))}});
+ const inv=A.G.matrixWorld.clone().invert(),HD=[V(x[12],x[13],x[14]),V(x[15],x[16],x[17])];A.arms.forEach((m,k)=>{const sh=A.sh[k].clone().multiply(V(1,1+br,1)).applyEuler(new T.Euler(lean,0,0)),p=HD[k].clone().applyMatrix4(inv);m.set(sh,p,V(k?.8:-.8,-.35,-.6),[0,0,0],1);
+  const o=18+k*4,wq=new T.Quaternion(x[o],x[o+1],x[o+2],x[o+3]).normalize(),gq=new T.Quaternion().setFromEuler(new T.Euler(0,gw,0)).invert();m.h.quaternion.copy(gq.multiply(wq))});
  // levier : il suit la main réelle pendant le geste
  {const h=HD[0].clone().sub(V(0,.008,-.07));let th=t<e.levier?TH0:t>e.retour-.5?TH0:t>e.noir+.25?TH1:cl(Math.atan2(h.z-.36,h.y-.747),TH1,TH0);RM.lv.rotation.x=th}
  // radio : aiguille et voyant suivent la voix

@@ -50,3 +50,4 @@ Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche
 - Mouvements : les yeux partent avant la tête, la tête avant le corps ; les mains visent des points fixes de la pièce ; les cheveux suivent avec retard.
 - Une seule horloge pour la lumière (`TOUR` dans `voices.py`) : images, pas et sons s'y calent.
 - Blender (`pip install bpy`) fonctionne ici mais demande environ 18 s par image en demi-résolution sans carte graphique : réservé aux images fixes.
+- Mains : orientations toujours en quaternions (`ORI(doigts, paume)` dans `film.js` de 03), jamais en angles d'Euler animés, sinon le poignet fait un tour complet. Une main se lève avant de quitter ou de saisir un objet, elle ne le traverse pas. Contrôler chaque geste à 15 i/s avant l'envoi.
