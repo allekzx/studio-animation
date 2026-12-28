@@ -1,7 +1,9 @@
 # Studio « Les oies du palier » — mode d'emploi
 
 Série d'animation 3D verticale (1080x1920, 30 i/s, plus de 60 s) pour TikTok @mr.automatisation.
-Rythme voulu : 2 épisodes par semaine. **Rien n'est publié sans un « ok » d'Alex sur la vidéo et sa légende.**
+**Changement du 2026-12-28 : Alex ne veut pas d'une série sans fin sur les oies. Chaque vidéo a sa propre idée, ses personnages et son décor (horreur sans sang, belles histoires, humour). La partie « Univers » ci-dessous ne vaut que pour les épisodes 01 et 02.**
+Le script et le style des personnages se valident avant la fabrication.
+Rythme voulu : 2 vidéos par semaine. **Rien n'est publié sans un « ok » d'Alex sur la vidéo et sa légende.**
 
 ## Univers
 - Un palier d'immeuble, deux portes : Marcel (petit, moustachu, robe de chambre, épuisé) et Léo (grand, roux, mauvais menteur).
@@ -32,3 +34,7 @@ Rythme voulu : 2 épisodes par semaine. **Rien n'est publié sans un « ok » d'
 - 02 La vérité : une vérité fait disparaître une oie ; Brigitte, la petite oie de Marcel, reste avec lui à la fin.
 
 Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche. Répliques à éviter car mal prononcées : « Essaie », « Mens-moi », « une oie en moins », « T'as pas ».
+
+## En cours
+- 03 Le phare (horreur) : Nora (`nora.py`, `nora.js`) et la créature. Portraits : `node portrait_shot.js n1 c2 ...`. En attente de validation du style et du script.
+- Idée écartée : « Les objets trouvés », trop proche de courts-métrages existants.

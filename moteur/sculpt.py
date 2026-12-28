@@ -45,7 +45,7 @@ def save(name,v,n,c,u,t):
         for a in(v,n,c,u):f.write(np.asarray(a,'<f4').tobytes())
         f.write(np.asarray(t,'<u4').tobytes())
     print(name,len(v),len(t))
-def strands(name,paths,r0,cols,sides=5,tip=.15,root=.8):
+def strands(name,paths,r0,cols,sides=5,tip=.15,root=.8,nb=None):
     """paths: (n,k,3)"""
     n,k,_=paths.shape;T=np.gradient(paths,axis=1);T/=np.linalg.norm(T,axis=2,keepdims=True)+1e-9
     up=np.where(abs(T[...,1:2])>.9,np.array([1.,0,0]),np.array([0,1.,0]));A=np.cross(T,up);A/=np.linalg.norm(A,axis=2,keepdims=True)+1e-9;B=np.cross(T,A)
@@ -57,6 +57,8 @@ def strands(name,paths,r0,cols,sides=5,tip=.15,root=.8):
     q=np.stack([base+j,base+j2,base+j+sides,base+j2,base+j2+sides,base+j+sides],-1).reshape(-1,3)
     a,b,c=[Vv.reshape(-1,3)[q[:,i]] for i in range(3)]
     if np.einsum('ij,ij->i',np.cross(b-a,c-a),N.reshape(-1,3)[q[:,0]]).mean()<0:q=q[:,::-1]
+    if nb is not None: # normales pliees vers la surface : pas de scintillement
+        N=N*.3+nb[:,None,None,:];N=N/np.linalg.norm(N,axis=3,keepdims=True)
     save(name,Vv.reshape(-1,3),N.reshape(-1,3),C.reshape(-1,3),np.zeros((n*k*sides,2)),q)
 def grow(f,roots,normals,dirf,length,k=11,lift=.012,wig=.0):
     p=roots.copy();out=[p.copy()];st=(length/(k-1)).reshape(-1,1)
