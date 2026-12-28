@@ -1,0 +1,7 @@
+const {chromium}=require('playwright-core'),fs=require('fs'),{spawn}=require('child_process');
+const TL=JSON.parse(fs.readFileSync('tl.json'));const id=+process.argv[2],n=+process.argv[3],SEG=60;fs.mkdirSync('seg',{recursive:true});
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=gl-egl','--ignore-gpu-blocklist','--no-sandbox']});const p=await b.newPage();await p.goto('http://127.0.0.1:8123/film.html?k=.8');await p.waitForFunction('window.ready',{timeout:60000});
+for(let s=id;s*SEG<Math.min(TL.N,+(process.env.LIM||1e9));s+=n){const f=`seg/${String(s).padStart(3,'0')}`;if(fs.existsSync(f+'.mp4'))continue;const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','-','-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','18','-preset','veryfast','-g','90','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',f+'.tmp.mp4']);ff.stderr.on('data',d=>console.log(''+d));const T=Date.now();
+for(let i=s*SEG;i<Math.min(TL.N,(s+1)*SEG);i++){const d=await p.evaluate(`shot(${i/30})`);if(!ff.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r))}
+ff.stdin.end();const c=await new Promise(r=>ff.on('close',r));if(c===0)fs.renameSync(f+'.tmp.mp4',f+'.mp4');console.log(s,c,(Date.now()-T)/1000)}
+await b.close()})()
