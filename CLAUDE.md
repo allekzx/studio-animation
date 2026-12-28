@@ -36,5 +36,12 @@ Rythme voulu : 2 vidéos par semaine. **Rien n'est publié sans un « ok » d'Al
 Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche. Répliques à éviter car mal prononcées : « Essaie », « Mens-moi », « une oie en moins », « T'as pas ».
 
 ## En cours
-- 03 Le phare (horreur) : Nora (`nora.py`, `nora.js`) et la créature. Portraits : `node portrait_shot.js n1 c2 ...`. En attente de validation du style et du script.
-- Idée écartée : « Les objets trouvés », trop proche de courts-métrages existants.
+- 03 Le phare (horreur) : Nora (forme 3) et la grande créature maigre, validées. Vidéo en fabrication, à valider avec sa légende.
+- Idée écartée : « Les objets trouvés », trop proche de courts-métrages existants. Prochaine belle histoire pressentie : « Les lettres jamais envoyées » (originalité à revérifier).
+
+## Leçons
+- Ouvrir sur l'image la plus forte dans la première seconde, avec un texte qui pose une question ; relancer toutes les 8 à 10 s.
+- Matières : `matieres.py` crée les textures (relief, brillance, usure sortis de la même cause), `surf()` dans `m2.js` les applique. Toute nouvelle surface passe par là.
+- Mouvements : les yeux partent avant la tête, la tête avant le corps ; les mains visent des points fixes de la pièce ; les cheveux suivent avec retard.
+- Une seule horloge pour la lumière (`TOUR` dans `voices.py`) : images, pas et sons s'y calent.
+- Blender (`pip install bpy`) fonctionne ici mais demande environ 18 s par image en demi-résolution sans carte graphique : réservé aux images fixes.

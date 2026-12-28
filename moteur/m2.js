@@ -34,7 +34,7 @@ s.fragmentShader=EYEGL+s.fragmentShader.replace('void main() {',`void main() { i
 const inner=(U)=>{const m=reg(new T.MeshStandardMaterial({color:'#ffffff',roughness:.8}));m.onBeforeCompile=s=>{s.uniforms.uM=U.M;s.uniforms.uE=U.E;s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');s.fragmentShader='uniform vec4 uM;uniform vec4 uE;varying vec3 vO;\n'+s.fragmentShader.replace('void main() {','void main() { if(vO.z>.03){float qx=vO.x/(uM.y*.93);float qy=(vO.y-uM.x-uM.w*uM.y*(qx*qx-.4))/uM.z;if(uM.z>.004&&qx*qx+qy*qy<1.)discard;}').replace('#include <color_fragment>','diffuseColor.rgb=mix(vec3(.16,.02,.03),vec3(.55,.2,.16),smoothstep(uM.x+.03,uM.x+.07,vO.y));')};return m};
 const add=(p,g,m)=>{const o=new T.Mesh(typeof g=='string'?GEO[g]:g,m);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 const hairM=()=>std({vertexColors:true,roughness:.95,envMapIntensity:.55},.3);
-export const hairM2=()=>{const k=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.06;')};k.k='h2';return std({vertexColors:true,roughness:.95,envMapIntensity:0},.35,'1.2,1.4,1.5',k)};
+export const hairM2=(U)=>{const k=s=>{if(U&&U.W){s.uniforms.uW=U.W;s.vertexShader='uniform vec3 uW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hw=smoothstep(.36,.04,position.y);hw*=hw;transformed+=uW*hw;')}s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.06;')};k.k='h2'+(U&&U.W?'w':'');return std({vertexColors:true,roughness:.95,envMapIntensity:0},.35,'1.2,1.4,1.5',k)};
 export const matte={v:1};
 const S24=new T.SphereGeometry(1,40,28),S12=new T.SphereGeometry(1,16,12);
 function irisTex(c1,c2){return tex(512,256,(c,w,h)=>{// projection equirect centrée sur +z : u=.25 ; on peint par anneaux via latitude polaire (sphère tournée)
@@ -89,3 +89,26 @@ export function goose(parent,x=0,y=0,z=0,s=1,ry=0,o={}){const l=o.lo?'_lo':'',m=
 export function phone(){const g=new T.Group();add(g,new RoundedBoxGeometry(.08,.16,.012,4,.006),std({color:'#1d1b26',roughness:.25,metalness:.4}));const s=add(g,new T.PlaneGeometry(.07,.148),reg(new T.MeshBasicMaterial({color:'#9fe6ff'})));s.position.z=.0065;s.castShadow=false;return g}
 
 export{eyes,mouth,limb,skin,inner,add,cloth,HM,knit,twill,terry,hairM,hm,pores,iris};
+
+// ================= matières : projection 3 axes en repère objet ; relief, brillance et usure tirés de la même image
+export const MT={};export async function loadMat(){const L=new T.TextureLoader();for(const n of['bois','peinture','laiton','pierre','laine','fil','cire','peau','mur','eau']){const t=await L.loadAsync(`tx/m_${n}.png`);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.NoColorSpace;MT[n]=t}}
+const F=x=>Number(x).toFixed(4),C3=h=>{const c=new T.Color(h);return`vec3(${F(c.r)},${F(c.g)},${F(c.b)})`};
+/* o : t texture, s répétitions/m, b relief (m), r [ajout, amplitude], c amplitude couleur, sw veine verticale,
+   wc/wr/wm couleur, rugosité, métal de l'usure, wa force, ea usure des arêtes, dc/da crasse des creux, wet noircissement mouillé */
+export function surf(m,o){o={s:3,b:.0012,r:[0,.6],c:.35,sw:0,wc:'#555555',wr:.5,wm:0,wa:0,ea:0,dc:'#0b0d0e',da:.5,wet:0,...o};const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';const uv=o.sw?['P.yz','P.zx','P.yx']:['P.zy','P.xz','P.xy'];
+ m.onBeforeCompile=(s,r)=>{prev&&prev.call(m,s,r);s.uniforms.uMt={value:MT[o.t]};s.vertexShader='varying vec3 sfP;varying vec3 sfN;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nsfP=position;sfN=normal;');
+  s.fragmentShader=`uniform sampler2D uMt;varying vec3 sfP;varying vec3 sfN;
+vec4 sfT(vec3 P,vec3 w){vec4 a=vec4(0.);if(w.x>.02)a+=texture2D(uMt,${uv[0]})*w.x;if(w.y>.02)a+=texture2D(uMt,${uv[1]})*w.y;if(w.z>.02)a+=texture2D(uMt,${uv[2]})*w.z;return a;}
+vec3 sfB(vec3 vp,vec3 n,float h){vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}
+`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+vec3 sfW=pow(abs(normalize(sfN)),vec3(5.));sfW/=sfW.x+sfW.y+sfW.z;vec4 sfK=sfT(sfP*${F(o.s)},sfW);
+vec3 sfx_=dFdx(sfP),sfy_=dFdy(sfP),sfnx=dFdx(sfN),sfny=dFdy(sfN);float sfC=(dot(sfnx,sfx_)+dot(sfny,sfy_))/(dot(sfx_,sfx_)+dot(sfy_,sfy_)+1e-8);
+float sfE=${o.ea?`smoothstep(45.,150.,sfC+(sfK.b*.8+sfK.r-.6)*70.)*${F(o.ea)}`:'0.'};float sfU=clamp(sfK.b*${F(o.wa)}+sfE,0.,1.);float sfD=(1.-smoothstep(-110.,-25.,sfC))*${F(o.da)};
+diffuseColor.rgb*=1.+(sfK.r-.5)*${F(o.c)};diffuseColor.rgb*=1.-sfK.b*${F(o.wet)};diffuseColor.rgb=mix(diffuseColor.rgb,${C3(o.wc)}*(.6+.8*sfK.r),sfU);diffuseColor.rgb=mix(diffuseColor.rgb,${C3(o.dc)},sfD);`)
+  .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+roughnessFactor=clamp(roughnessFactor+${F(o.r[0])}+(sfK.g-.5)*${F(o.r[1])},.06,1.);roughnessFactor=mix(roughnessFactor,${F(o.wr)},sfU);`)
+  .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+metalnessFactor=mix(metalnessFactor,${F(o.wm)},sfU);`)
+  .replace('#include <emissivemap_fragment>',`normal=sfB(-vViewPosition,normal,sfK.r*${F(o.b)});
+#include <emissivemap_fragment>`)};
+ const key='sf'+JSON.stringify(o)+pk;m.customProgramCacheKey=()=>key;m.needsUpdate=true;return m}
