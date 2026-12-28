@@ -12,11 +12,19 @@ def clump(p,ratio,s0,n):
     r=p[:,0];g=rng.choice(n,max(4,n//ratio),replace=False);D=((r[:,None]-r[g][None])**2).sum(2);j=g[D.argmin(1)];s=np.linspace(0,1,p.shape[1])[None,:,None];return p+(p[j]-p)*(s0*s**1.1)
 # ---- variantes de style : STYLE=A (defaut), B figurine, C conte sombre, D realiste doux
 ST=os.environ.get('STYLE','A')
-K=dict(E=(.082,.252,.112),R=.074,kx=1.,ky=1.,hair=1.,skin='#f4bd9d',rose=1.,hs='#5f2c1a',h1='#7a3a22',h2='#a9582f',brow='#5f3020',bw=1.,hat='#d8952a',coat='#34588c',lap='#274672',knit='#efe2c8',fr=1.,ring=0.,fib=1,nose=1.,groove=1.)
+K=dict(E=(.082,.252,.112),R=.074,kx=1.,ky=1.,hair=1.,skin='#f4bd9d',rose=1.,hs='#5f2c1a',h1='#7a3a22',h2='#a9582f',brow='#5f3020',bw=1.,hat='#d8952a',coat='#34588c',lap='#274672',knit='#efe2c8',fr=1.,ring=0.,fib=1,nose=1.,groove=1.,low=(.176,.142),chk=(.09,.17,.08,.064),chin=(.036,.028,.072),jaw=0.,hat1=1,buns=(),wave=0.,dens=1.,pt=0.,X={})
 K.update({'A':{},
  'B':dict(E=(.088,.225,.128),R=.05,kx=1.06,ky=.86,skin='#f7c9ab',rose=1.5,hs='#8a3f22',bw=1.25,hat='#e2574c',coat='#f0b43c',lap='#d99a26',knit='#fff4e0',fr=0.,fib=0,nose=.8,groove=1.3),
  'C':dict(E=(.084,.262,.108),R=.071,kx=.89,ky=1.3,hair=1.75,skin='#ecdcd3',rose=.7,hs='#17171d',h1='#1f2028',h2='#3a3f50',brow='#1c1a20',bw=.7,hat='#6b2a3a',coat='#46505c',lap='#353d48',knit='#b9b2a6',fr=.4,ring=1.,nose=1.15),
- 'D':dict(E=(.074,.262,.116),R=.056,kx=.9,ky=1.22,hair=1.45,skin='#e9b392',rose=.7,hs='#3d2417',h1='#55321f',h2='#8f5f38',brow='#4a2d1d',bw=.85,hat='#3f6b5e',coat='#b4643a',lap='#8f4c2b',knit='#e8dcc6',fr=.8,nose=1.1)}[ST])
+ 'D':dict(E=(.074,.262,.116),R=.056,kx=.9,ky=1.22,hair=1.45,skin='#e9b392',rose=.7,hs='#3d2417',h1='#55321f',h2='#8f5f38',brow='#4a2d1d',bw=.85,hat='#3f6b5e',coat='#b4643a',lap='#8f4c2b',knit='#e8dcc6',fr=.8,nose=1.1),
+ # formes du style A, du plus simple au plus travaille
+ **{'F1':dict(E=(.09,.232,.118),R=.068,kx=1.1,ky=.86,low=(.196,.155),chk=(.095,.165,.09,.075),chin=(.05,.02,.075),nose=.7,fib=0,groove=.4,hs='#a9522c',fr=0.,rose=1.3,bw=.9,X=dict(bx=1.12,lash=.8,mw=.04)),
+ 'F2':dict(E=(.08,.25,.114),R=.07,kx=.96,ky=1.06,low=(.168,.16),chk=(.08,.165,.07,.07),chin=(.06,.034,.07),nose=.85,fib=0,groove=.55,hs='#a9522c',fr=.5,hat1=0,buns=((.15,.53,-.05,.082),),X=dict(bx=1.,lash=.9)),
+ 'F4':dict(E=(.086,.256,.112),R=.066,kx=1.03,ky=1.08,chin=(.066,.034,.07),jaw=.052,nose=1.15,hair=.92,bw=1.7,X=dict(bx=1.2,lash=.9,mw=.054)),
+ 'F5':dict(E=(.081,.266,.106),R=.073,kx=.94,ky=1.15,low=(.16,.135),chk=(.095,.184,.068,.048),chin=(.026,.028,.078),nose=.95,pt=.006,hat1=0,hair=.78,buns=((0.,.6,-.11,.1),),bw=.75,X=dict(bx=.86,lash=1.35,wing=.24,mw=.037)),
+ 'F6':dict(E=(.082,.256,.111),R=.072,kx=.97,ky=1.12,fr=1.7,hat1=0,hair=1.6,wave=1.,dens=1.9,chk=(.092,.176,.074,.056),chin=(.032,.028,.072),h2='#c06a36',bw=.95,X=dict(bx=.95,lash=1.2,wing=.18,lips=1.2))}}[ST])
+FORME=ST
+if ST[0]=='F':ST='A'
 E=K['E'];R=K['R'];kx,ky=K['kx'],K['ky']
 LOW=E[1]-R-.004
 def wy(y,k=None):
@@ -24,8 +32,9 @@ def wy(y,k=None):
 MY=float(LOW-(LOW-.117)*ky) # hauteur de la bouche
 def skull(P):
     P=[P[0]/kx,wy(P[1]),P[2]];Q=sx(P)
-    d=ell(P,(0,.36,-.02),(.2,.19,.2));d=su(d,ell(P,(0,.215,.015),(.176,.142,.165)),.12)
-    d=su(d,ell(Q,(.09,.17,.09),(.08,.064,.075)),.09);d=su(d,ell(P,(0,.072,.122),(.036,.028,.036)),.085)
+    d=ell(P,(0,.36,-.02),(.2,.19,.2));d=su(d,ell(P,(0,.215,.015),(*K['low'],.165)),.12)
+    c=K['chk'];n=K['chin'];d=su(d,ell(Q,(c[0],c[1],.09),(c[2],c[3],.075)),.09);d=su(d,ell(P,(0,n[2],.122),(n[0],n[1],.036)),.085)
+    if K['jaw']:d=su(d,poly(Q,[(.05,.075,.105),(.118,.095,.05),(.148,.16,-.01)],[.034,K['jaw'],.04],.03),.045)
     return su(d,cap(P,(0,-.14,-.035),(0,.09,-.02),.052),.05)*min(kx,1)
 def head(P):
     Q=sx(P);x,y,z=P;d=skull(P);a=E[1]+R
@@ -34,7 +43,7 @@ def head(P):
     P=[x,wy(y),z];Q=sx(P);k=K['nose']
     if ST=='B':d=su(d,ell(P,(0,.175,.2),(.02,.016,.016)),.012)
     else:
-        o=0 if ST=='A' else .012
+        o=K['pt'] if ST=='A' else .012
         n=cap(P,(0,.245,.176),(0,.196,.2+o),.008,.014*k);n=su(n,ell(P,(0,.183,.212+o),(.019*k,.0165*k,.019)),.022);n=su(n,ell(Q,(.0145*k,.1765,.2+o),(.01,.009,.011)),.012);d=su(d,n,.022)
     d=ss(d,cap(P,(0,.163,.205),(0,.142,.2),.0025),.012);d=su(d,ell(P,(0,.116,.178),(.04,.018,.014)),.03);d=ss(d,ell(P,(0,.088,.196),(.026,.006,.012)),.02)
     return d
@@ -57,24 +66,34 @@ def shell(P):
     hy=K['hair'];P=[P[0]/(1+(kx-1)*.55),np.where(P[1]<.3,.3-(.3-P[1])/hy,P[1]),P[2]]
     Q=sx(P);x,y,z=P
     d=ell(P,(0,.35,-.035),(.226,.21,.218));d=su(d,ell(P,(0,.17,-.085),(.205,.15,.135)),.08)
-    lock=poly(Q,[(.2,.34,.03),(.214,.24,.04),(.205,.14,.06),(.176,.085,.082)],[.034,.043,.045,.026],.04);d=su(d,lock,.05)
+    lock=poly(Q,[(.2,.34,.03),(.214,.24,.04),(.205,.14,.06),(.176,.085,.082)],[.034,.043,.045,.026],.04);d=su(d,lock,.05 if FORME in 'ABCD' else .1)
     d=ss(d,ell(P,(0,.175,.24),(.163,.195,.205)),.03);d=np.maximum(d,.05-y+.012*np.cos(x*9))
     b=poly(P,[(-.05,.465,.145),(.03,.43,.182),(.11,.38,.166),(.172,.31,.11)],[.024,.026,.023,.01],.03)   # meche de front
     b2=poly(P,[(-.075,.445,.15),(-.13,.39,.14),(-.178,.32,.095)],[.022,.022,.01],.03)
     d=su(d,np.minimum(b,b2),.018)
-    X,Yt,Z=til(P);d=np.maximum(d,np.where(Yt>-.012,ell([X,Yt,Z],(0,-.02,0),(.224,.21,.222)),-1.))
+    if not K['hat1']:
+        d=su(d,poly(P,[(-.03,.548,.02),(.05,.515,.12),(.12,.43,.155),(.18,.33,.115)],[.045,.045,.036,.014],.03),.05);d=su(d,poly(P,[(-.05,.545,.02),(-.11,.5,.105),(-.165,.41,.12),(-.195,.32,.09)],[.04,.04,.032,.014],.03),.05);d=ss(d,cap(P,(-.045,.612,-.04),(-.06,.5,.19),.003),.03)
+        for bx,by,bz,br in K['buns']:
+            q=[(Q if bx else P)[0]-bx,(P[1]-by),P[2]-bz];rr=L(*q);an=np.arctan2(q[1],q[0]);d=su(d,(rr-br-.006*K['groove']*np.sin(an*3+rr*70+q[2]*45))*.8,.012)
+    if K['wave']:
+        ph=np.arctan2(P[0],P[2]+.03);d=d+K['wave']*.014*np.sin(P[1]*46+3*np.sin(ph*2)+1.4*np.sin(ph*7))*SMO(.42-P[1],0,.15)*.8
+    X,Yt,Z=til(P);d=np.maximum(d,np.where((Yt>-.012)&(K['hat1']>0),ell([X,Yt,Z],(0,-.02,0),(.224,.21,.222)),-1.))
     th=np.arctan2(x,z+.03);return d+.0022*K['groove']*np.sin(th*(31 if K['fib'] else 17)+2.2*np.sin(y*13+th*3))*SMO(.46-y,0,.06)
-hcA=lin(K['hs']);HL=(-.3,.3-(.3+.02)*K['hair'],-.29);build('n_hair',shell,HL,(.3,.6,.26),.0046,lambda v,n:np.tile(hcA,(len(v),1))*(1+.12*noise(v.T,1.5))[:,None],ao=(.012,.03,.06),aos=.8)
+hcA=lin(K['hs']);HL=(-.3,.3-(.3+.02)*K['hair'],-.29);build('n_hair',shell,HL,(.3,.75,.26),.0046,lambda v,n:np.tile(hcA,(len(v),1))*(1+.12*noise(v.T,1.5))[:,None],ao=(.012,.03,.06),aos=.8)
 from skimage.measure import marching_cubes
 def surf(f,lo,hi,res):
     ax=[np.arange(l,h+res,res) for l,h in zip(lo,hi)];v,_,_,_=marching_cubes(f(np.meshgrid(*ax,indexing='ij')),0,spacing=(res,)*3);return v+np.array(lo)
-sv=surf(shell,HL,(.3,.6,.26),.006);sn=nap(shell,sv);out=head(sv.T)>.006
+sv=surf(shell,HL,(.3,.75,.26),.006);sn=nap(shell,sv);out=head(sv.T)>.006
 def flow(p,n,s):
-    x,y,z=p.T;fr=(z>.1)&(y>.3);o=np.stack([-np.sign(x)*.25*SMO(.16-y,0,.1)*(K['hair']<1.2),-1+0*x,.05+0*x],1)
+    x,y,z=p.T;fr=(z>.1)&(y>.3)&(y<(9 if K['hat1'] else .47));o=np.stack([-np.sign(x)*.25*SMO(.16-y,0,.1)*(K['hair']<1.2),-1+0*x,.05+0*x],1)
+    o=o+np.stack([K['wave']*.7*np.sin(y*40+x*30),0*x,K['wave']*.5*np.cos(y*40+z*25)],1)
+    if not K['hat1']:o=np.where(((y>.44)&(z>-.12))[:,None],np.stack([np.sign(x+.05)*1.1,-.5+0*x,.35-.5*s+0*x],1),o)
+    for bx,by,bz,br in K['buns']:
+        qx=x-np.sign(x)*bx;qy=y-by;m=L(qx,qy,z-bz)<br*1.25;o=np.where(m[:,None],np.stack([-qy+.4*qx,qx+.4*qy,0*x+.02],1)*12,o)
     side=np.where(x>-.075,1,-1);o=np.where(fr[:,None],np.stack([side*1.,-.45-.4*s+0*x,-.35+0*x],1),o);return o+.05*np.stack([noise(p.T+q,.8) for q in(0,3,7)],1)
 HB=.3-(.3-.062)*K['hair']
-i=rng.choice(np.where(out&(sv[:,1]>.3-.23*K['hair'])&(sv[:,1]<.5))[0],int(15000*K['hair']));r=sv[i]
-p=grow(shell,r,sn[i],flow,rng.uniform(.06,.1,len(r)),k=9,lift=.0016);p=clump(p,40,.3,len(r));p[:,:,1]=np.where(p[:,:,1]<HB,HB+(p[:,:,1]-HB)*.25,p[:,:,1])
+i=rng.choice(np.where(out&(sv[:,1]>.3-.23*K['hair'])&(sv[:,1]<(.5 if K['hat1'] else .75)))[0],int((15000 if K['hat1'] else 21000)*K['hair']*K['dens']));r=sv[i]
+p=grow(shell,r,sn[i],flow,rng.uniform(.06,.1,len(r)),k=9,lift=.0016,hug=0. if FORME=='A' else .85);p=clump(p,40,.3,len(r));p[:,:,1]=np.where(p[:,:,1]<HB,HB+(p[:,:,1]-HB)*.25,p[:,:,1])
 g=noise(r.T,2.2)[:,None]*.12;c=hcol(K['h1'],len(r),.06)*(1+g);hi=rng.random(len(r))<.16;c[hi]=hcol(K['h2'],hi.sum(),.05);strands('n_fib',p,rng.uniform(.0013,.0021,len(r)),np.clip(c,0,1),sides=3,tip=.1,nb=sn[i])
 i=rng.choice(np.where(out&(sv[:,1]<HB+.14))[0],60);strands('n_fly',grow(shell,sv[i],sn[i],lambda p,n,s:flow(p,n,s)+n*.35+rng.normal(0,.1,n.shape),rng.uniform(.05,.1,60),k=9),np.full(60,.0007),hcol(K['h1'],60,.1),sides=3)
 # ---- sourcils
@@ -147,4 +166,4 @@ n=70;a=rng.choice([-1,1],n)*rng.uniform(.5,1.5,n);a[:7]=rng.uniform(-.4,.4,7);R0
 p=R0[:,None]+S*ln*np.array([0,-1,0])+np.stack([.012*np.sin(S[...,0]*7+a[:,None]*9),0*S[...,0]+0*a[:,None],.03*np.sin(S[...,0]*2.2)+.006*np.sin(S[...,0]*9+a[:,None]*5)],2)
 strands('c_weed',p,rng.uniform(.0015,.0042,n),hcol('#2c4030',n,.2),sides=6)
 
-json.dump(dict(E=E,R=R,MY=MY,ST=ST,coat=K['coat'],lap=K['lap'],by=E[1]+R+.009,fib=K['fib']),open(MESH+'/style.json','w'))
+json.dump(dict(E=E,R=R,MY=MY,ST=ST,X=K['X'],hat=K['hat1'],coat=K['coat'],lap=K['lap'],by=E[1]+R+.009,fib=K['fib']),open(MESH+'/style.json','w'))

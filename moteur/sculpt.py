@@ -60,14 +60,14 @@ def strands(name,paths,r0,cols,sides=5,tip=.15,root=.8,nb=None):
     if nb is not None: # normales pliees vers la surface : pas de scintillement
         N=N*.3+nb[:,None,None,:];N=N/np.linalg.norm(N,axis=3,keepdims=True)
     save(name,Vv.reshape(-1,3),N.reshape(-1,3),C.reshape(-1,3),np.zeros((n*k*sides,2)),q)
-def grow(f,roots,normals,dirf,length,k=11,lift=.012,wig=.0):
+def grow(f,roots,normals,dirf,length,k=11,lift=.012,wig=.0,hug=0.):
     p=roots.copy();out=[p.copy()];st=(length/(k-1)).reshape(-1,1)
     for i in range(k-1):
         s=i/(k-1);d=dirf(p,normals,s);d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;p=p+d*st
         if wig:p=p+rng.normal(0,wig,p.shape)
         for _ in range(2):
             q=f([p[:,0],p[:,1],p[:,2]]);e=.004;g=np.stack([f([p[:,0]+e*(j==0),p[:,1]+e*(j==1),p[:,2]+e*(j==2)])-q for j in range(3)],1);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9
-            want=lift*min(1,s*3+.15);p=p+g*np.maximum(want-q,0)[:,None]
+            want=lift*min(1,s*3+.15);p=p+g*(np.maximum(want-q,0)-hug*np.maximum(q-want-.002,0))[:,None]
         out.append(p.copy())
     return np.stack(out,1)
 def hcol(h,n,var=.18):
