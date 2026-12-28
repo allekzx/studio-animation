@@ -23,12 +23,12 @@ for c in(0,1):
     amb[:,c]+=sea*(.012+.075*ext)+rain*(.0035+.028*ext)*(1-.6*esc)+lp(rg.standard_normal(len(tt)),130)*.05*esc
 for k in range(900):t=rg.uniform(0,TL['dur']);d=T(.02);put(amb,np.sin(2*np.pi*rg.uniform(1800,4200)*d)*np.exp(-d*260),t,.006*(1-.7*np.interp(t,tt[::4800],esc[::4800])),rg.uniform(-.8,.8))
 # ronron de la lentille, souffle à chaque passage ; tout s'arrête quand la lampe s'éteint
-off=1-ss((tt-e['noir'])/.5);hum=(np.sin(2*np.pi*50*tt)+.6*np.sin(2*np.pi*100*tt)+.25*np.sin(2*np.pi*151*tt))*.011*off*(1-ext)*(1-.6*esc);amb+=hum[:,None]
+off=1-ss((tt-e['noir'])/.5)+ss((tt-e['retour'])/.4);hum=(np.sin(2*np.pi*50*tt)+.6*np.sin(2*np.pi*100*tt)+.25*np.sin(2*np.pi*151*tt))*.011*off*(1-ext)*(1-.6*esc);amb+=hum[:,None]
 def whoosh(d,a,b,pw=2):t=T(d);return bp(rg.standard_normal(len(t)),a,b)*np.sin(np.pi*t/d)**pw
 k0=int(np.floor((X1-e['pas1'])/TOUR))
 for k in range(k0,40):
     t=e['pas1']+k*TOUR
-    if t<e['noir'] and t>X1:put(sfx,whoosh(.95,180,900),t-.5,.16);put(sfx,whoosh(.5,900,3200),t-.25,.03)
+    if (t<e['noir'] or t>e['retour']) and t>X1:put(sfx,whoosh(.95,180,900),t-.5,.16);put(sfx,whoosh(.5,900,3200),t-.25,.03)
 # pas mouillés : un par tour, de plus en plus proches
 def step(near):
     t=T(.55);x=np.sin(2*np.pi*np.cumsum(46+60*np.exp(-t*30))/SR)*np.exp(-t*13)*1.1+lp(rg.standard_normal(len(t)),420)*np.exp(-t*22)*1.3
@@ -44,8 +44,7 @@ def riser(d,a=200,b=3000):t=T(d);x=rg.standard_normal(len(t));return bp(x,a,b)*(
 put(sfx,riser(.95),0,.5);put(sfx,thud(34,2.2),e['flash'],1.0)
 def stab(d,fs):
     t=T(d);x=sum(np.tanh(1.6*np.sin(2*np.pi*f*t*(1+.004*np.sin(2*np.pi*5.5*t+i))))*(.8**i) for i,f in enumerate(fs));return x*np.minimum(1,t/.006)*np.exp(-t*2.6)
-put(sfx,bp(stab(1.9,(311,330,466,494,740)),200,5000),e['flash'],.13)
-put(sfx,step(1),.28,.6)
+for k,q in enumerate((.05,.3,.54,.75,.93,1.1,1.26)):put(sfx,step(1),q,.42+.1*k,-.3+.05*k)
 # éclair et tonnerre
 def thunder(d=4.2):
     t=T(d);x=lp(rg.standard_normal(len(t)),190)*2.6+bp(rg.standard_normal(len(t)),200,900)*np.exp(-t*7);a=np.exp(-t*1.1)*(.6+.4*np.interp(t,np.linspace(0,d,26),rg.uniform(.2,1.4,26)));return x*a*np.minimum(1,t/.02)
@@ -68,13 +67,19 @@ t=T(1.9);put(sfx,np.sin(2*np.pi*np.cumsum(100*np.exp(-t*1.5)+18)/SR)*np.exp(-t*1
 # coeur dans le noir
 def heart():t=T(.4);return np.sin(2*np.pi*np.cumsum(42+26*np.exp(-t*30))/SR)*np.exp(-t*14)
 t=e['noir']+1.2;p=1.02
-while t<TL['dur']-1.2:
+while t<e['retour']-1.1:
     g=.3 if t<e['yeux'] else .5;put(sfx,heart(),t,g);put(sfx,heart(),t+.24,g*.7);t+=p;p=max(.62,p*.955)
 # goutte juste derrière elle, puis allumage des yeux
 for q in(1.9,3.4,L['n4']['end']-e['noir']+1.2):
     d=T(.12);put(sfx,np.sin(2*np.pi*np.cumsum(900+900*d/.12)/SR)*np.exp(-d*38),e['noir']+q,.14,.2)
-put(sfx,riser(1.3,120,1500),e['yeux']-1.0,.22);d=T(3.2);put(sfx,sum(np.sin(2*np.pi*f*d*(1+.002*np.sin(2*np.pi*4*d))) for f in(622,659,932))*np.minimum(1,d/.5)*np.exp(-d*.9),e['yeux'],.028);put(sfx,thud(30,2.),e['yeux']+.05,.6)
-put(sfx,thud(30,2.4),L['r6']['start']+.75,.7);put(sfx,cloth(.5),L['r6']['start']+.7,.12)
+# la porte s'ouvre toute seule, longuement ; courant d'air ; un pas dans la pièce ; souffle tout près
+put(sfx,clank(1300,.22),e['yeux']-.25,.2,.4);put(sfx,creak(1.35,48,84),e['yeux'],.34,.4);put(sfx,creak(1.0,84,58),e['yeux']+1.45,.26,.4);put(sfx,whoosh(3.2,120,700),e['yeux']+.3,.3,.3)
+put(sfx,step(1),e['yeux']+1.5,.5,.35);put(sfx,step(1),e['yeux']+2.35,.75,.15)
+put(sfx,whoosh(.9,700,5200,1.4),L['r6']['start']-.75,.2,.1);put(sfx,thud(30,2.4),L['r6']['end']+.05,.7);put(sfx,whoosh(1.2,600,4200,1.6),L['r6']['end']+.2,.13,.1)
+# noir total : un seul bruit bref, puis le levier remonte et la lampe repart dans une pièce vide
+put(sfx,cloth(.4),e['retour']-.85,.3);put(sfx,thud(52,.7),e['retour']-.7,.5);put(sfx,clank(640,.3),e['retour']-.06,.55,-.25);put(sfx,clank(2300,.5),e['retour']+.02,.08)
+d=T(1.4);put(sfx,np.sin(2*np.pi*np.cumsum(30+70*(1-np.exp(-d*3)))/SR)*np.exp(-d*1.6),e['retour'],.2)
+for q in(1.1,2.2):d=T(.12);put(sfx,np.sin(2*np.pi*np.cumsum(900+900*d/.12)/SR)*np.exp(-d*38),e['retour']+q,.16,.3)
 put(sfx,riser(1.0),TL['dur']-1.02,.42)                                        # reboucle sur l'aspiration du début
 # ---- nappes : drone grave, cordes frottées, montée jusqu'au levier
 def drone(t0,t1,ns,g,br=900,trem=0):
@@ -87,12 +92,12 @@ def drone(t0,t1,ns,g,br=900,trem=0):
     put(mus,x,t0,g,-.2);put(mus,np.roll(x,900),t0,g,.2)
 drone(X0,L['n2']['start'],(33,40,45),.05,380);drone(L['n2']['start']-.6,e['pas1']+.2,(33,40,46),.055,420)
 drone(e['pas1'],e['esc']+.2,(33,34,45),.06,500);drone(e['esc'],e['escfin'],(28,34,40),.075,420,1/TOUR*2);drone(e['escfin']-.3,e['porte']-.2,(33,39,45,46),.065,650)
-drone(e['porte']-.4,e['noir'],(33,34,45,46,57,58),.075,1500,7);drone(e['yeux']-.2,TL['dur']-.1,(26,33,38,39),.085,480)
+drone(e['porte']-.4,e['noir'],(33,34,45,46,57,58),.075,1500,7);drone(e['yeux']-.2,e['retour']-.9,(26,33,38,39),.085,480)
 def music_box(t0,ns,d,g):
     for i,n in enumerate(ns):
         if n:t=T(2.2);f=440*2**((n-69)/12);put(mus,(np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*f*2.76*t)*np.exp(-t*6))*np.exp(-t*2.4),t0+i*d,g,.25*(-1)**i)
-music_box(L['r1']['end']+.2,(81,80,77,0,76),.42,.03);music_box(L['n2']['end']+.2,(81,80,77),.42,.026);music_box(e['noir']+2.0,(81,0,80,0,77),.6,.024);music_box(e['carton']+.3,(81,80,77,76,0,69),.5,.036)
-for k in range(1,3):put(sfx,thud(34,1.4),e['pas1']+TOUR*(np.ceil((e['esc']-e['pas1'])/TOUR)+k),.35*k);put(sfx,bp(stab(1.2,(311,330,466)),200,3500),e['pas1']+TOUR*(np.ceil((e['esc']-e['pas1'])/TOUR)+k),.035*k)
+music_box(L['r1']['end']+.2,(81,80,77,0,76),.42,.03);music_box(L['n2']['end']+.2,(81,80,77),.42,.026);music_box(e['noir']+2.0,(81,0,80,0,77),.6,.024);music_box(e['carton']+.3,(81,80,77,76,0,69),.5,.036);music_box(e['retour']+.7,(81,80,77,0),.55,.03)
+for k in range(1,3):put(sfx,thud(34,1.4),e['pas1']+TOUR*(np.ceil((e['esc']-e['pas1'])/TOUR)+k),.3*k)
 # ---- voix : Nora proche ; radio filtrée ; la créature dans la pièce
 def room(x,w,d,dec,cut=5200):
     t=T(d);o=x.copy()

@@ -11,6 +11,7 @@ cd $W; [ -d node_modules/three ] || npm ci --silent
 K=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 [ -s voix/voices.bin ] || curl -fsSL -o voix/voices.bin $K/voices-v1.0.bin
 [ -s voix/k.onnx ] || curl -fsSL -o voix/k.onnx $K/kokoro-v1.0.onnx
+[ -d voix/sherpa-onnx-supertonic-3-tts-int8-2026-05-11 ] || curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2 | tar xj -C voix
 if ! ls asr/*/*encoder* >/dev/null 2>&1; then curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj -C asr; fi
 [ -s mesh/l_face.json ] && [ -s mesh/feather.bin ] || for s in marcel leo faces goose decor; do echo "sculpte $s"; python3 $s.py >/dev/null; done
 echo PRET
