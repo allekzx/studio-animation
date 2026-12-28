@@ -39,6 +39,11 @@ Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche
 - 03 Le phare (horreur) : Nora (forme 3) et la grande créature maigre, validées. Vidéo en fabrication, à valider avec sa légende.
 - Idée écartée : « Les objets trouvés », trop proche de courts-métrages existants. Prochaine belle histoire pressentie : « Les lettres jamais envoyées » (originalité à revérifier).
 
+## Consignes d'Alex pour les histoires (2026-12-28)
+- Horreur : ne pas montrer le danger, ça fait plus peur. Le suggérer : traces, sons, objets déplacés, réactions.
+- Genres qu'il veut : le « bug dans la réalité » ; une personne qui agit bizarrement puis, quand on la recroise, a tout oublié ; et les belles histoires.
+- Voix : du jeu et de l'intensité (souffle, peur, hésitations, volume), jamais un ton robotique.
+
 ## Leçons
 - Ouvrir sur l'image la plus forte dans la première seconde, avec un texte qui pose une question ; relancer toutes les 8 à 10 s.
 - Matières : `matieres.py` crée les textures (relief, brillance, usure sortis de la même cause), `surf()` dans `m2.js` les applique. Toute nouvelle surface passe par là.
