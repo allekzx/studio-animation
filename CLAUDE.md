@@ -16,13 +16,19 @@ Rythme voulu : 2 épisodes par semaine. **Rien n'est publié sans un « ok » d'
 4. `audio.py` : bruitages et musique, calés sur les évènements.
 5. `./installer.sh NN-nom` (2 min), puis `python3 voices.py` dans `travail/`.
 6. Avant le rendu : `node shot.js 1.2 5 10 ...` et regarder les images (serveur : `python3 -m http.server 8123` dans `travail/`).
-7. `./rendre.sh`, à relancer jusqu'à TERMINE (environ 1 h ; les extraits déjà faits sont gardés). Toute modification de `film.js` impose de refaire les extraits touchés dans `travail/seg`.
+7. `./rendre.sh`, à relancer jusqu'à TERMINE (environ 1 h ; les extraits déjà faits sont gardés). Mieux : `DUREE=7000 ./rendre.sh` en arrière-plan (1 h 15 à 1 h 30), en restant actif jusqu'à la fin, car une coupure perd les extraits en cours. Vider `travail/seg` avant un nouvel épisode. Toute modification de `film.js` impose de refaire les extraits touchés dans `travail/seg`.
 8. `./assembler.sh nom-de-la-video`, puis contrôler des images de chaque scène.
 
 ## Publier (après le « ok » d'Alex sur cet épisode)
 1. Dépôt public `allekzx/video-relais`, branche `publication` : un commit orphelin avec la vidéo seule (moins de 100 Mo).
 2. Lien : `https://raw.githubusercontent.com/allekzx/video-relais/publication/<fichier>.mp4`.
 3. Connecteur Windsor.ai, action TikTok `create_video_post`, compte Mr.Automatisation, étiquette IA activée. Ne jamais relancer sans vérifier l'historique des actions : risque de doublon.
-4. Attendre que la vidéo apparaisse dans les données du compte (environ 5 min).
+4. Attendre que la vidéo apparaisse dans les données du compte (environ 5 min). Si la réponse vient du cache, changer les dates ou les champs demandés (ajouter `data_fetched_at`).
 5. Vider le relais : `git push --force origin main:publication` (la suppression de branche échoue).
 6. Noter la date et le lien dans le README de l'épisode.
+
+## Épisodes déjà faits (ne pas refaire la même idée)
+- 01 Les oies du palier : chaque mensonge envoie une oie chez le voisin.
+- 02 La vérité : une vérité fait disparaître une oie ; Brigitte, la petite oie de Marcel, reste avec lui à la fin.
+
+Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche. Répliques à éviter car mal prononcées : « Essaie », « Mens-moi », « une oie en moins », « T'as pas ».
