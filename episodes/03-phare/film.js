@@ -94,7 +94,7 @@ let CAMZ=1,CAMS=[0,0],last={};const seg=t=>SH.findIndex((s,k)=>t>=s[0]&&t<SH[k+1
 const at0=(n)=>BA[Math.max(0,Math.min(TL.N-1,n))];
 function draw(t30){const t=t30,n=Math.round(t*30),i=seg(t),s=SH[i],o5=s[5]||{},set=o5.set||'nora',end=Math.min(SH[i+1][0],TL.dur),u=(t-s[0])/(end-s[0]);
  const at=V(...s[2]),cp=V(...s[1]),off=set=='ext'?V(0,0,-200):V(0,0,0);{const m=o5.to;if(m){const k=set=='ext'?1-(1-u)**2.2:ss(u)*.6+u*.4;cp.lerp(V(...m[0]),k);at.lerp(V(...m[1]),k)}}cp.add(off);at.add(off);const dist=cp.distanceTo(at);
- const px=960/(Math.tan(s[3]*Math.PI/360)*dist);let sk=0;for(const[k,a]of[[e.flash,.03],[e.porte,.006],[e.noir,.012],[L.r6.start,.012]])if(t>=k)sk+=a*Math.exp(-(t-k)*7);sk*=px;CAMZ=dist/(dist-s[4]*u)*(1+sk/480);CAMS=[Math.sin(t*71)*sk+Math.sin(t*.9)*3,Math.cos(t*63)*sk+Math.cos(t*.7)*3];
+ const px=960/(Math.tan(s[3]*Math.PI/360)*dist);let sk=0;for(const[k,a]of[[e.flash,.011],[e.porte,.006],[e.noir,.012],[L.r6.start,.012]])if(t>=k)sk+=a*Math.exp(-(t-k)*7);sk*=px;CAMZ=dist/(dist-s[4]*u)*(1+sk/480);CAMS=[Math.sin(t*71)*sk+Math.sin(t*.9)*3,Math.cos(t*63)*sk+Math.cos(t*.7)*3];
  cam.position.copy(cp);cam.fov=s[3];cam.updateProjectionMatrix();cam.lookAt(at);
  const o_=on(t),dk=1-o_,ps=pass(t),inR=set!='ext'&&set!='esc';
  RM.G.visible=inR;RM.FGG.visible=inR&&set!='lens'&&set!='porte';ST.G.visible=set=='esc';EX.G.visible=set=='ext';A.G.visible=inR&&set!='lens'&&set!='porte';
@@ -103,12 +103,12 @@ function draw(t30){const t=t30,n=Math.round(t*30),i=seg(t),s=SH[i],o5=s[5]||{},s
  beam.target.position.set(LP.x+Math.sin(dir)*3,LP.y-.75,LP.z+Math.cos(dir)*3);
  key.intensity=inR?15*o_:0;beam.intensity=inR?25*o_:0;key.visible=key.intensity>.05;beam.visible=beam.intensity>.05&&Math.abs(toN(t))<1.25||set=='lens'&&o_>.05;
  const side=i==8;moon.intensity=set=='ext'?.75:set=='esc'?0:side?1.9:.28+.8*dk;moonF.intensity=side?.5:inR?mix(.12,1.15,dk):0;moon.position.set(...(set=='ext'?[-8,9,-190]:side?[1.5,2.7,-2.4]:[-2.2,3.2,-3]));moon.target.position.set(0,1,set=='ext'?-200:0);
- hemi.intensity=set=='ext'?.95:set=='esc'?.42:side?.95:mix(.55,.5,dk);r.toneMappingExposure=mix(1.08,1.3,dk);const ek=set=='ext'?1:mix(1,.16,dk);for(const q of envM)q.m.envMapIntensity=q.i*ek*(set=='esc'?.25:1);
+ hemi.intensity=set=='ext'?.95:set=='esc'?1.0:side?.95:mix(.55,.5,dk);r.toneMappingExposure=mix(1.08,1.3,dk);const ek=set=='ext'?1:mix(1,.16,dk);for(const q of envM)q.m.envMapIntensity=q.i*ek*(set=='esc'?.25:1);
  // ----- extérieur
  const lt=set=='ext'?BOLT(t):0;EX.bolt(lt);if(set=='ext'){hemi.intensity+=2.6*lt;moon.intensity+=2.2*lt;EX.tick(t);EX.L.rotation.y=dir+1.2;const f=Math.exp(-((wrap(dir+1.2)/.45)**2));EX.gl.scale.setScalar(4.2+7*f);EX.gl.material.opacity=.75+.25*f}
  // ----- escalier : la créature n'avance que dans le noir, figée quand la lumière passe
  let creat=false;slamp.visible=set=='esc';
- if(o5.hook){const q=t-e.flash,p=q<0?ss((q+.28)/.2):Math.exp(-Math.max(0,q-.42)*7);slamp.intensity=60*p*(q<.05&&q>-.06?1.6:1);slamp.target.position.set(60.7,.7,-.1);creat=true;const a=3.6*ST.A;C.G.position.set(60+Math.sin(a)*.7,-.72-.12*(1-ss((q+.3)/.5)),Math.cos(a)*.7-.05);C.G.rotation.set(.06,Math.atan2(cp.x-C.G.position.x,cp.z-C.G.position.z),.05*Math.sin(t*9)*(q>0));C.em.emissiveIntensity=2.2*ss((q+.05)/.12);C.em.color.setScalar(.6);C.pz=0}
+ if(o5.hook){const q=t-e.flash,p=q<0?Math.max(.3+.12*Math.sin(t*31)*Math.sin(t*13),ss((q+.12)/.1)):Math.exp(-Math.max(0,q-.42)*7);slamp.intensity=60*p*(q<.05&&q>-.06?1.6:1);slamp.target.position.set(60.7,.7,-.1);creat=true;const a=3.6*ST.A;C.G.position.set(60+Math.sin(a)*.7,-.72-.12*(1-ss((q+.3)/.5)),Math.cos(a)*.7-.05);C.G.rotation.set(.06,Math.atan2(cp.x-C.G.position.x,cp.z-C.G.position.z),.05*Math.sin(t*9)*(q>0));C.em.emissiveIntensity=2.2*ss((q+.05)/.12);C.em.color.setScalar(.6);C.pz=0}
  else if(set=='esc'){const q=toN(t),p=Math.exp(-((q/.5)**2));slamp.intensity=46*p;slamp.target.position.set(60+Math.sin(q*1.6+2.1)*.95,-1.2,Math.cos(q*1.6+2.1)*.95);const k=Math.round((t-e.pas1)/TL.tour)-Math.ceil((e.esc-e.pas1)/TL.tour);
   if(k>=1){creat=true;const st=[0,5.95,4.9,4.9][Math.min(3,k)],a=st*ST.A;C.G.position.set(60+Math.sin(a)*.74,-Math.ceil(st)*ST.H+.0,Math.cos(a)*.74);C.G.rotation.set(0,Math.atan2(cp.x-C.G.position.x,cp.z-C.G.position.z),0);C.em.emissiveIntensity=0;C.em.color.setScalar(.25);C.pz=0}}
  // ----- salle dans le noir : la créature est derrière Nora
@@ -169,5 +169,5 @@ function hud(t){const l=TL.lines.filter(l=>t>=l.start-.03&&t<l.end+.3).pop();
   const k=.9+.1*eo((t-c[0].a+.03)/.12);g.save();g.translate(520,t>e.yeux?1540:1430);g.scale(k,k);let x=-W/2;c.forEach((q,i)=>{const on=t>=q.a-.03&&(t<q.b||i==c.length-1);g.lineWidth=20;g.strokeStyle=IN;g.strokeText(q.x,x,0);g.fillStyle=on?col:'#fff';g.fillText(q.x,x,0);x+=w[i]+sp});g.restore()}
  {const a=ss((t-.3)/.12)*(1-ss((t-L.n1.start+.75)/.25));if(a>0){const k=1+.25*(1-eo((t-.3)/.22));g.save();g.globalAlpha=a;g.translate(520,300);g.scale(k,k);g.textAlign='center';g.lineJoin='round';g.lineWidth=26;g.strokeStyle=IN;g.font='700 98px Poppins';[["N'éteins jamais",'#fff',0],['cette lumière.',YE,112]].forEach(([s,c,y])=>{g.strokeText(s,0,y);g.fillStyle=c;g.fillText(s,0,y)});g.restore()}}
  const a=ss((t-e.carton)/.7)*(1-ss((t-TL.dur+.55)/.3));if(a>0){g.globalAlpha=a;g.textAlign='center';g.lineJoin='round';g.lineWidth=16;g.strokeStyle=IN;g.font='700 60px Poppins';g.fillStyle='#fff';[['Elle ne lui avait jamais',1500],['dit son nom.',1580]].forEach(([s,y])=>{g.strokeText(s,520,y);g.fillText(s,520,y)});g.globalAlpha=1}
- const f=Math.max(t<.05?1:0,ss((t-TL.dur+.42)/.35));if(f>0){g.fillStyle=`rgba(2,4,8,${f})`;g.fillRect(0,0,1080,1920)}}
+ const f=Math.max(0,ss((t-TL.dur+.42)/.35));if(f>0){g.fillStyle=`rgba(2,4,8,${f})`;g.fillRect(0,0,1080,1920)}}
 window.shot=(t,q=.93)=>{draw(t);return o.toDataURL('image/jpeg',q)};window.ready=1;
