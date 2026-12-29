@@ -45,6 +45,7 @@ def save(name,v,n,c,u,t):
         for a in(v,n,c,u):f.write(np.asarray(a,'<f4').tobytes())
         f.write(np.asarray(t,'<u4').tobytes())
     print(name,len(v),len(t))
+RACINE=.42 # assombrissement des racines
 def strands(name,paths,r0,cols,sides=5,tip=.15,root=.8,nb=None):
     """paths: (n,k,3)"""
     n,k,_=paths.shape;T=np.gradient(paths,axis=1);T/=np.linalg.norm(T,axis=2,keepdims=True)+1e-9
@@ -52,7 +53,7 @@ def strands(name,paths,r0,cols,sides=5,tip=.15,root=.8,nb=None):
     s=np.linspace(0,1,k);pr=(root+(1-root)*np.sin(np.pi*np.minimum(s*1.5,.5)))*(1-(1-tip)*SMO(s,.45,1.));r=np.asarray(r0).reshape(-1,1)*pr[None]
     th=np.arange(sides)/sides*2*np.pi;ct,st=np.cos(th),np.sin(th)
     N=A[:,:,None]*ct[:,None]+B[:,:,None]*st[:,None];Vv=paths[:,:,None]+N*r[:,:,None,None]
-    sh=(.42+.58*SMO(s,0,.55))[None,:,None,None];C=np.broadcast_to(np.asarray(cols)[:,None,None,:]*sh,Vv.shape)
+    sh=(RACINE+(1-RACINE)*SMO(s,0,.55))[None,:,None,None];C=np.broadcast_to(np.asarray(cols)[:,None,None,:]*sh,Vv.shape)
     base=np.arange(n)[:,None,None]*k*sides+np.arange(k-1)[None,:,None]*sides;j=np.arange(sides);j2=(j+1)%sides
     q=np.stack([base+j,base+j2,base+j+sides,base+j2,base+j2+sides,base+j+sides],-1).reshape(-1,3)
     a,b,c=[Vv.reshape(-1,3)[q[:,i]] for i in range(3)]
