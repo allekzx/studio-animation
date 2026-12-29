@@ -30,5 +30,5 @@ S.camera=async(W,H)=>{const A=await P('LINA_PEINT'),Z=await P('ALBIN_PEINT'),sc=
  pose(sc,A,{x:-.62,z:.35,ry:2.55,h:.42,t:[-.05,.35,.0],f:{open:1.05,bi:-.4,smile:-.4,talk:.2,lx:.3},m:[{p:[-.2,.62,.3]},null]});pose(sc,Z,{x:.12,z:-2.15,ry:.28,h:.46,s:1.12,t:[-.24,.22,.0],f:{open:1.1,bi:.0,smile:1.1,lx:.3,ly:.6}});
  sc.add(new T.HemisphereLight('#dfe8df','#4a4438',.28));spot(sc,'#fff1d0',12.5,[0,3.6,.6],[-.1,0,-.3],1.0,.7);pt(sc,'#fff3dc',9,[0,2.45,-2.4],3.2);for(const s of[-1,1])pt(sc,'#ffe0b0',4,[s*1.98,2.25,-1.25],3);
  const c=cam(58,[1.75,3.45,2.75],[-.28,1.02,-.95]);c.rotation.z+=.035;return{img:vue(sc,c,W,H,T.ACESFilmicToneMapping,1.15)}};
-window.snap2=async(n,W,H)=>await S[n](W,H);window.S2=S;window.outils={sc:()=>new T.Scene(),T,V,loft,hall,mats,vue,cam,spot,pt,normales,profondeur,masque,ENV,tx,cv};
-await import('./da3.js').catch(e=>console.log('da3',e.message));window.ready2=1;
+window.snap2=async(n,W,H)=>await S[n](W,H);window.S2=S;window.outils={P,pose,sc:()=>new T.Scene(),T,V,loft,hall,mats,vue,cam,spot,pt,normales,profondeur,masque,ENV,tx,cv};
+await import('./da3.js').catch(e=>console.log('da3',e.message));await import('./cam_film.js').catch(e=>console.log('da3 cam',e.message));window.ready2=1;
