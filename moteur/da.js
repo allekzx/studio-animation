@@ -31,6 +31,8 @@ const aplat=(c,ombre,o={})=>{const m=new T.MeshLambertMaterial({color:o.map?'#ff
  outgoingLight=mix(uO*${o.noir?'1.':'(.25+.75*diffuseColor.rgb/max(.15,max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b)))'},diffuseColor.rgb,on);
  #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'ap'+JSON.stringify([o.trame,o.pas,o.a,o.b,o.noir]);return m};
 const chiffre=(c,t,x,y,s,col)=>{c.fillStyle=col;c.font=`${s}px P`;c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y)};
+export{aplat,encre,visage,proj,tube,plat2};
+function plat2(pts,e=.01,bev=0){const s=new T.Shape();pts.forEach((p,i)=>i?(p.length==4?s.quadraticCurveTo(...p):s.lineTo(...p)):s.moveTo(...p));return new T.ExtrudeGeometry(s,{depth:e,bevelEnabled:!!bev,bevelSize:bev,bevelThickness:bev,bevelSegments:2,curveSegments:20})}
 const DA={};
 
 // ============ 1. BANDE DESSINÉE NOIRE : aplats, trame, encre, silhouettes en triangle et en lame

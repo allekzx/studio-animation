@@ -35,6 +35,10 @@ if VAR=='CONTE':
     mul(kx=.86,ky=1.24,nose=1.22,rid=1.35,rose=.55,bw=.8);K.update(ring=1.,fr=.2)
     if LI:K.update(hair=1.75,skin='#c9a78e',hs='#0f0f15',h1='#191a22',h2='#343a4c',brow='#121217',coat='#7d2b2b',lap='#642020',knit='#b9ad98',buns=((0.,.625,-.09,.085),));K['X'].update(iris=['#c9b27a','#7d6a3a','#2e2614',.62,.2],lip='#7e4348')
     else:K.update(skin='#ddcdc2',coat='#4d4a47',lap='#33302f',hat='#3d1520',h1='#b9bcc2',hs='#9a9da5',h2='#e6e8ec',knit='#cfc9bd');K['X'].update(iris=['#dfe8ee','#93a7b5','#3d4b58',.6,.2],lip='#8a5a58')
+if VAR=='PEINT':   # proportions plus proches du reel : petits yeux, visage taille, pour la peinture et la camera de surveillance
+    mul(kx=.93,ky=1.17,nose=1.2,rid=1.2,rose=.9,bw=.85);K.update(fr=.5,E=(.071,.262,.121) if LI else (.068,.266,.124),R=.052 if LI else .046,chk=(.09,.18,.066,.05))
+    if LI:K.update(hair=1.15,wave=.9,hs='#1d100d',h1='#2c1913',h2='#5b3322',coat='#c7452b',lap='#a83722');K['X'].update(lash=1.0,wing=.12,mw=.043)
+    else:K.update(coat='#a87a45',lap='#6f4a28',hat='#7a1a28')
 if VAR!='FILM':
     from scipy.spatial import cKDTree
     _sd=np.random.default_rng(8).uniform((-.42,-.3,-.42),(.42,1.05,.42),(9500,3));_kd=cKDTree(_sd)
@@ -161,7 +165,7 @@ g=noise(r.T,2.2)[:,None]*.12;c=hcol(K['h1'],len(r),.06)*(1+g);hi=rng.random(len(
 i=rng.choice(np.where(out&(sv[:,1]<HB+.14))[0],60);strands('n_fly',grow(shell,sv[i],sn[i],lambda p,n,s:flow(p,n,s)+n*.35+rng.normal(0,.1,n.shape),rng.uniform(.018,.04,60),k=9),np.full(60,.0006),hcol(K['h1'],60,.1),sides=3)
 # ---- sourcils
 for s,nm in((-1,'n_browL'),(1,'n_browR')):
-    if VAR not in('FILM','CONTE'):
+    if VAR not in('FILM','CONTE','PEINT'):
         nb_=5 if VAR=='FEUTRE' else 1;q_=[];w_=1.35 if K['old'] else .95
         for j_ in range(nb_):
             u=np.linspace(0,1,18);o_=(j_-(nb_-1)/2)*.0042
