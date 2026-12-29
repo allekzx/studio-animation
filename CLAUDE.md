@@ -37,7 +37,7 @@ Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche
 
 ## En cours
 - 03 Le phare (horreur) : Nora (forme 3) et la grande créature maigre, validées. Vidéo en fabrication, à valider avec sa légende.
-- 04 « 8 h 12 » : script validé (`episodes/04-8h12/SCRIPT.md`), images de Lina et M. Albin envoyées, style à valider avant fabrication. Six styles proposés le 2026-12-29 (`moteur/styles.sh` : FILM, PATE, FEUTRE, BOIS, VINYLE, CONTE) : Alex choisit. Nettoyer dans CONTE la mèche isolée à gauche de Lina.
+- 04 « 8 h 12 » : script validé (`episodes/04-8h12/SCRIPT.md`), images de Lina et M. Albin envoyées, style à valider avant fabrication. Six styles proposés le 2026-12-29 (`moteur/styles.sh` : FILM, PATE, FEUTRE, BOIS, VINYLE, CONTE) : Alex choisit. Refusés comme simples variantes de texture : Alex veut un vrai changement de direction artistique. Six DA proposées ensuite (`moteur/da.js`, `da_shot.js`, `planche_da.py`) : A bande dessinée, B console 1997, C papier plié, D formes pures, E cartoon 1930, F théâtre d'ombres. Alex choisit.
 - Idée écartée : « Les objets trouvés », trop proche de courts-métrages existants. Prochaine belle histoire pressentie : « Les lettres jamais envoyées » (originalité à revérifier).
 
 ## Consignes d'Alex pour les histoires (2026-12-28)
@@ -52,3 +52,4 @@ Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche
 - Une seule horloge pour la lumière (`TOUR` dans `voices.py`) : images, pas et sons s'y calent.
 - Blender (`pip install bpy`) fonctionne ici mais demande environ 18 s par image en demi-résolution sans carte graphique : réservé aux images fixes.
 - Mains : orientations toujours en quaternions (`ORI(doigts, paume)` dans `film.js` de 03), jamais en angles d'Euler animés, sinon le poignet fait un tour complet. Une main se lève avant de quitter ou de saisir un objet, elle ne le traverse pas. Contrôler chaque geste à 15 i/s avant l'envoi.
+- Changer de style = changer la direction artistique entière (construction des corps, dessin du visage, décor, lumière, rendu de l'image), pas seulement les textures.
