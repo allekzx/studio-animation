@@ -32,11 +32,11 @@ Rythme voulu : 2 vidéos par semaine. **Rien n'est publié sans un « ok » d'Al
 ## Épisodes déjà faits (ne pas refaire la même idée)
 - 01 Les oies du palier : chaque mensonge envoie une oie chez le voisin.
 - 02 La vérité : une vérité fait disparaître une oie ; Brigitte, la petite oie de Marcel, reste avec lui à la fin.
+- 03 Le phare (horreur) : on demande à Nora d'éteindre le phare ; publié le 2026-12-29, https://www.tiktok.com/@mr.automatisation/video/7724803063877274919
 
 Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche. Répliques à éviter car mal prononcées : « Essaie », « Mens-moi », « une oie en moins », « T'as pas ».
 
 ## En cours
-- 03 Le phare (horreur) : Nora (forme 3) et la grande créature maigre, validées. Vidéo en fabrication, à valider avec sa légende.
 - 04 « 8 h 12 » : script validé (`episodes/04-8h12/SCRIPT.md`), images de Lina et M. Albin envoyées, style à valider avant fabrication. Six styles proposés le 2026-12-29 (`moteur/styles.sh` : FILM, PATE, FEUTRE, BOIS, VINYLE, CONTE) : Alex choisit. Refusés comme simples variantes de texture : Alex veut un vrai changement de direction artistique. Six DA proposées ensuite (`moteur/da.js`, `da_shot.js`, `planche_da.py`) : A bande dessinée, B console 1997, C papier plié, D formes pures, E cartoon 1930, F théâtre d'ombres. Puis cinq styles plus travaillés (`moteur/hall.js` = hall d'ascenseur réutilisable, `da2.js`, `da3.js`, `da2_shot.js`, finitions `da2_post.py`, `planche_da2.py`) : G immeuble en coupe, H caméra de surveillance, I gravure noir et rouge, J anime de nuit, K peinture animée. Alex penche pour H (« Caméra ça peut être pas mal »). Extrait test de 16 s envoyé : interphone, caméra du hall, caméra de cabine (`cam_voix.py`, `cam_film.js`, `cam_rendu.js` à 15 i/s en 540x960, `cam_son.py`, `cam_post.py`) ; très rapide à calculer (environ 6 min). Accord donné le 29/12 (« Oui vas-y »). Vidéo complète fabriquée (`episodes/04-8h12`), envoyée avec sa légende : validée le 29/12 (« Oui »), publication programmée vendredi 1er janvier 2027 à 20 h ; copie de la vidéo sur la branche privée `livraison-8h12`.
 - Idée écartée : « Les objets trouvés », trop proche de courts-métrages existants. Prochaine belle histoire pressentie : « Les lettres jamais envoyées » (originalité à revérifier).
 
