@@ -46,3 +46,10 @@ d1,d2=cells(6200,9);po=np.exp(-(d1/2.6)**2);fur=1-S(d2-d1,0,2.2);out('peau',.62-
 c=noi(2,90,1,.4,1.0);pe=S(c,1.45,1.58);out('mur',.6+.1*nrm(noi(20,300,1,.1,.3))-.3*pe+.1*(S(c,1.3,1.45)-pe),.55+.25*pe+.15*nrm(noi(2,30)),pe)
 # EAU : houle fine
 w=noi(6,160,1,.55,1.25);out('eau',nrm(w),.2+.0*w,S(noi(3,90,1,.5,1.0),1.0,2.0))
+# PATE A MODELER : empreintes de doigts, coups d'ebauchoir, bosses douces
+em=np.zeros((N,N));yy,xx=np.mgrid[0:N,0:N]
+for _ in range(26):
+    a,b=rg.uniform(0,N,2);dx=(xx-a+N/2)%N-N/2;dy=(yy-b+N/2)%N-N/2;t=rg.uniform(0,np.pi);u=dx*np.cos(t)+dy*np.sin(t);v=-dx*np.sin(t)+dy*np.cos(t);q=np.sqrt((u/1.)**2+(v/1.45)**2);w=noi(1,5,1,1,1.)*5;em=np.maximum(em,(.5+.5*np.sin((q+w)/6.2*2))*S(q,95,45)*rg.uniform(.35,1))
+bo=nrm(noi(1,14,1,1,1.4));gr=lines(150,190,None,3,9,2.5,.5);out('pate',.45+.4*bo+.2*em-.22*gr,.45+.25*em+.15*bo,.5*nrm(noi(2,20)))
+# LAINE FEUTREE : fibres emmelees, petites boules
+f1=lines(9000,70,None,1,2,0,2.2);out('feutre',.3+.42*f1+.3*nrm(noi(3,60,1,1,.8)),.9+.08*f1,.5*nrm(noi(6,90))+.4*f1)

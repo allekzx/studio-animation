@@ -91,7 +91,7 @@ export function phone(){const g=new T.Group();add(g,new RoundedBoxGeometry(.08,.
 export{eyes,mouth,limb,skin,inner,add,cloth,HM,knit,twill,terry,hairM,hm,pores,iris};
 
 // ================= matières : projection 3 axes en repère objet ; relief, brillance et usure tirés de la même image
-export const MT={};export async function loadMat(){const L=new T.TextureLoader();for(const n of['bois','peinture','laiton','pierre','laine','fil','cire','peau','mur','eau']){const t=await L.loadAsync(`tx/m_${n}.png`);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.NoColorSpace;MT[n]=t}}
+export const MT={};export async function loadMat(){const L=new T.TextureLoader();for(const n of['bois','peinture','laiton','pierre','laine','fil','cire','peau','mur','eau','pate','feutre']){const t=await L.loadAsync(`tx/m_${n}.png`);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.NoColorSpace;MT[n]=t}}
 const F=x=>Number(x).toFixed(4),C3=h=>{const c=new T.Color(h);return`vec3(${F(c.r)},${F(c.g)},${F(c.b)})`};
 /* o : t texture, s répétitions/m, b relief (m), r [ajout, amplitude], c amplitude couleur, sw veine verticale,
    wc/wr/wm couleur, rugosité, métal de l'usure, wa force, ea usure des arêtes, dc/da crasse des creux, wet noircissement mouillé */

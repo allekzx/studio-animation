@@ -23,6 +23,43 @@ K.update({
 if K['old']:lin0=lin
 FORME=ST
 ST='A'
+# ---- variantes de matiere et de forme : VAR=FILM (defaut), PATE, FEUTRE, BOIS, VINYLE, CONTE
+VAR=os.environ.get('VAR','FILM');LI=ST=='A' and not K['old'];K['rid']=1.
+def mul(**k):
+    for a,b in k.items():K[a]=K[a]*b
+if VAR=='PATE':mul(kx=1.13,ky=.86,nose=1.35,R=.95,groove=3.2,rid=1.5,rose=1.3);K.update(fib=0,fr=0.)
+if VAR=='FEUTRE':mul(kx=1.1,ky=.88,nose=1.15,rid=.3,rose=1.7);K.update(fr=0.)
+if VAR=='BOIS':mul(kx=.98,ky=1.06,nose=1.3,groove=3.,rid=1.5,rose=.9);K.update(fib=0,fr=0.,jaw=K['jaw']*1.3)
+if VAR=='VINYLE':mul(kx=1.12,ky=.76,nose=.72,R=.98,groove=1.8,rid=.25,rose=1.5);K.update(fib=0,fr=0.,pt=0.);K['X'].update(lash=.6,wing=0.,iris=['#4a2a18','#24130b','#0d0705',1.35,.72] if LI else ['#3f6f92','#1b3a55','#0a1722',1.35,.72])
+if VAR=='CONTE':
+    mul(kx=.86,ky=1.24,nose=1.22,rid=1.35,rose=.55,bw=.8);K.update(ring=1.,fr=.2)
+    if LI:K.update(hair=1.75,skin='#c9a78e',hs='#0f0f15',h1='#191a22',h2='#343a4c',brow='#121217',coat='#7d2b2b',lap='#642020',knit='#b9ad98',buns=((0.,.625,-.09,.085),));K['X'].update(iris=['#c9b27a','#7d6a3a','#2e2614',.62,.2],lip='#7e4348')
+    else:K.update(skin='#ddcdc2',coat='#4d4a47',lap='#33302f',hat='#3d1520',h1='#b9bcc2',hs='#9a9da5',h2='#e6e8ec',knit='#cfc9bd');K['X'].update(iris=['#dfe8ee','#93a7b5','#3d4b58',.6,.2],lip='#8a5a58')
+if VAR!='FILM':
+    from scipy.spatial import cKDTree
+    _sd=np.random.default_rng(8).uniform((-.42,-.3,-.42),(.42,1.05,.42),(9500,3));_kd=cKDTree(_sd)
+def CH(P,visage=0):
+    x,y,z=P
+    if VAR=='BOIS':
+        sh=np.shape(x);r1=_kd.query(np.stack([np.ravel(x),np.ravel(y)*.8,np.ravel(z)],1),distance_upper_bound=.06,workers=2)[0].reshape(sh);d=.0042*(1-np.clip(r1/.03,0,1)**2)
+    elif VAR=='PATE':d=.0024*noise(P,1.3)+.0011*noise(P,3.2)
+    elif VAR=='FEUTRE':d=.0016*noise(P,2.)
+    else:return 0.
+    if visage:
+        X=abs(x);d=d*SMO(L(X-K['E'][0],y-K['E'][1]),K['R']*1.05,K['R']*1.5)*(1-(L(x/.075,(y-MY)/.045)<1)*(z>.08))
+    return d
+_build=build
+def build(name,f,*a,**k):return _build(name,(lambda P:f(P)+CH(P)) if name not in('n_head','n_hair') and VAR!='FILM' else f,*a,**k)
+_str=strands;GROS={'PATE':{'n_brow':(11,.0062),'n_mous':(30,.0046),'n_barb':(46,.005),'n_plum':(70,.0032)},'BOIS':{'n_brow':(16,.0048),'n_mous':(44,.0036),'n_barb':(64,.0042),'n_plum':(90,.0026)},'VINYLE':{'n_brow':(70,.005),'n_mous':(130,.0042),'n_barb':(220,.0048),'n_plum':(160,.0026)},'FEUTRE':{'n_fib':(2100,.0048),'n_brow':(34,.0036),'n_mous':(80,.0032),'n_barb':(120,.0036),'n_fly_':(1,.001)}}
+def strands(name,p,r0,c,**k):
+    if VAR in('PATE','BOIS','VINYLE') and name in('n_mous','n_barbe'):return
+    g=next((v for q,v in GROS.get(VAR,{}).items() if name.startswith(q)),None)
+    if g is None or name=='n_fly':return _str(name,p,r0,c,**k)
+    j=np.random.default_rng(3).choice(len(p),min(g[0],len(p)),replace=False);k.update(sides=8,tip=.75,root=.9);k.pop('nb',None) if VAR!='FEUTRE' or name!='n_fib' else None
+    if k.get('nb') is not None:k['nb']=k['nb'][j]
+    _str(name,p[j],np.full(len(j),g[1])*np.random.default_rng(4).uniform(.8,1.2,len(j)),np.asarray(c)[j],**k)
+def duvet(nom,v,n,col,N,l,ok):
+    i=rng.choice(np.where(ok)[0],N);k=5;S=np.linspace(0,1,k)[None,:,None];t=rng.normal(0,.75,(N,3));t[:,1]-=.25;p=v[i][:,None]+S*l*(n[i][:,None]*.8+S*t[:,None]);_str(nom,p,np.full(N,.00042),np.clip(col[i]*rng.uniform(.95,1.35,(N,1)),0,1),sides=3,tip=.3,nb=n[i])
 E=K['E'];R=K['R'];kx,ky=K['kx'],K['ky']
 LOW=E[1]-R-.004
 def wy(y,k=None):
@@ -52,7 +89,7 @@ def head(P):
             for (a0,b0),(a1,b1) in zip(pts,pts[1:]):
                 q=np.clip(((X_-a0)*(a1-a0)+(Y_-b0)*(b1-b0))/((a1-a0)**2+(b1-b0)**2),0,1);e=L(X_-a0-q*(a1-a0),Y_-b0-q*(b1-b0));m=e if m is None else np.minimum(m,e)
             A=np.array(pts);c_=(A.min(0)+A.max(0))/2;h_=np.linalg.norm(A.max(0)-A.min(0))/2+.004;w=w*1.55;fd=1-SMO(L(X_-c_[0],Y_-c_[1])/h_,.45,1.1)
-            return .46*dep*av*fd*(np.exp(-(m/w)**2)-.5*np.exp(-((m-w*1.8)/w)**2))
+            return .46*K['rid']*dep*av*fd*(np.exp(-(m/w)**2)-.5*np.exp(-((m-w*1.8)/w)**2))
         d=d+gv([(-.092,.372),(-.045,.38),(0,.374),(.045,.38),(.092,.372)],.0036,.0042)+gv([(-.1,.392),(-.05,.402),(0,.396),(.05,.402),(.1,.392)],.0036,.004)+gv([(-.08,.416),(-.04,.423),(0,.418),(.04,.423),(.08,.416)],.0034,.003)+gv([(.011,.318),(.014,.343)],.003,.003)
         d=d+gv([(.031,.166),(.05,.146),(.06,.122),(.061,.104)],.0042,.0052)+gv([(.045,.178),(.075,.17),(.108,.181)],.0036,.0036)+gv([(.052,.19),(.078,.183),(.104,.192)],.003,.002)
         for k_ in(-1,0,1):d=d+gv([(.142,.258+k_*.007),(.166,.256+k_*.02)],.0028,.0038)
@@ -60,6 +97,8 @@ def head(P):
     if K['ears']:
         Q0=sx([x,y,z]);e=ell(Q0,(.187,.235,-.012),(.021,.056,.036),ry=-.35);e=su(e,ell(Q0,(.181,.187,.002),(.014,.02,.016)),.02);e=ss(e,ell(Q0,(.209,.242,.004),(.015,.033,.019),ry=-.35),.012);e=su(e,ell(Q0,(.19,.225,.012),(.008,.012,.008)),.012);d=su(d,e,.018)
     return d
+_head=head
+if VAR!='FILM':head=lambda P:_head(P)+CH(P,1)
 sk=lin(K['skin']);rose=lin('#e8705c');fk=[(rng.normal(.085,.036)*rng.choice([-1,1]),rng.normal(.186,.013),rng.uniform(.0014,.0027)) for _ in range(34)]+[(rng.normal(0,.02),rng.normal(.205,.01),rng.uniform(.0013,.0022)) for _ in range(7)]
 def hc(v,n):
     x,y,z=v.T;ax=abs(x);y0=y;y=wy(y);c=np.tile(sk,(len(v),1));G=lambda cx,cy,r,q=1:np.exp(-((ax-cx)**2+((y-cy)*q)**2)/r**2)*(z>0)
@@ -72,6 +111,8 @@ uvs=lambda v:np.stack([v[:,0]*8+v[:,2]*3,v[:,1]*8],1)
 hv,hn=build('n_head',head,(-.27,-.28,-.27),(.27,.6,.29),.004,hc,uv=uvs,ao=(.012,.03,.06,.1),aos=.6)
 heightmap(head,'n_face',np.linspace(-.17,.17,101),np.linspace(-.1,.4,121),0,.34)
 sculpt.RACINE=.74 if K['old'] else .5
+if VAR=='FEUTRE':
+    _x,_y,_z=hv.T;_ok=~((L(abs(_x)-E[0],_y-E[1])<R*1.12)&(_z>0))&~((abs(_x)<.075)&(abs(_y-MY)<.04)&(_z>.05))&(_y>-.1);duvet('n_duvet',hv,hn,hc(hv,hn),30000,.0042,_ok)
 # ---- cheveux : volume propre (carre), puis fibres fines couchees dessus
 ca,sa=np.cos(K['tilt']),np.sin(K['tilt'])
 def til(P):
@@ -93,12 +134,15 @@ def shell(P):
         d=su(d,poly(P,[(-.03,.542,.02),(.04,.512,.115),(.115,.435,.15),(.178,.33,.112)],[.036,.036,.03,.012],.03),.05);d=su(d,poly(P,[(-.05,.545,.02),(-.11,.5,.105),(-.165,.41,.12),(-.195,.32,.09)],[.034,.034,.028,.012],.03),.05);d=ss(d,cap(P,(-.045,.612,-.04),(-.06,.5,.19),.003),.03)
         for bx,by,bz,br in K['buns']:
             q=[(Q if bx else P)[0]-bx,(P[1]-by),P[2]-bz];rr=L(*q);an=np.arctan2(q[1],q[0]);d=su(d,(rr-br-.006*K['groove']*np.sin(an*3+rr*70+q[2]*45))*.8,.012)
+    if not K['hat1']:d=np.maximum(d,np.minimum(np.minimum(.1-abs(P[0]),P[2]+.03),.12-y))
     if not K['hat1']:d=ss(d,ell(P,(-.02,.318,.215),(.135,.125,.1)),.022)
     if K['wave']:
         ph=np.arctan2(P[0],P[2]+.03);d=d+K['wave']*.014*np.sin(P[1]*46+3*np.sin(ph*2)+1.4*np.sin(ph*7))*SMO(.42-P[1],0,.15)*.8
     X,Yt,Z=til(P);d=np.maximum(d,np.where((Yt>-.012)&(K['hat1']>0),ell([X,Yt,Z],(0,-.02,0),(.224,.21,.222)),-1.))
     th=np.arctan2(x,z+.03);return d+.0022*K['groove']*np.sin(th*(31 if K['fib'] else 17)+2.2*np.sin(y*13+th*3))*SMO(.46-y,0,.06)
-hcA=lin(K['hs']);HL=(-.3,.3-(.3+.02)*K['hair'],-.29);build('n_hair',shell,HL,(.3,.75,.26),.0046,lambda v,n:np.tile(hcA,(len(v),1))*(1+.12*noise(v.T,1.5))[:,None],ao=(.012,.03,.06),aos=.8)
+_shell=shell
+if VAR!='FILM':shell=lambda P:_shell(P)+CH(P)*1.3
+hcA=lin(K['h1'] if not K['fib'] else K['hs']);HL=(-.3,.3-(.3+.02)*K['hair'],-.29);build('n_hair',shell,HL,(.3,.75,.26),.0046,lambda v,n:np.tile(hcA,(len(v),1))*(1+.12*noise(v.T,1.5))[:,None],ao=(.012,.03,.06),aos=.8)
 from skimage.measure import marching_cubes
 def surf(f,lo,hi,res):
     ax=[np.arange(l,h+res,res) for l,h in zip(lo,hi)];v,_,_,_=marching_cubes(f(np.meshgrid(*ax,indexing='ij')),0,spacing=(res,)*3);return v+np.array(lo)
@@ -112,11 +156,17 @@ def flow(p,n,s):
     side=np.where(x>-.075,1,-1);o=np.where(fr[:,None],np.stack([side*1.,-.45-.4*s+0*x,-.35+0*x],1),o);return o+.05*np.stack([noise(p.T+q,.8) for q in(0,3,7)],1)
 HB=.3-(.3-.062)*K['hair']-.02*K['old']
 i=rng.choice(np.where(out&(sv[:,1]>.3-.23*K['hair'])&(sv[:,1]<(.5 if K['hat1'] else .75)))[0],int((15000 if K['hat1'] else 21000)*K['hair']*K['dens']));r=sv[i]
-p=grow(shell,r,sn[i],flow,rng.uniform(.06,.1,len(r)),k=9,lift=.0016,hug=.85);p=clump(p,40,.3,len(r));p[:,:,1]=np.where(p[:,:,1]<HB,HB+(p[:,:,1]-HB)*.25,p[:,:,1])
+p=grow(shell,r,sn[i],flow,rng.uniform(.06,.1,len(r)),k=9,lift=.0016,hug=.85);p=clump(p,40,.3,len(r));bad=(np.abs(shell(p.reshape(-1,3).T)).reshape(p.shape[:2]).max(1)>.03)|(np.linalg.norm(p[:,-1]-p[:,0],axis=1)>.16);p[bad]=p[bad][:,:1]+(p[bad]-p[bad][:,:1])*.02;p[:,:,1]=np.where(p[:,:,1]<HB,HB+(p[:,:,1]-HB)*.25,p[:,:,1])
 g=noise(r.T,2.2)[:,None]*.12;c=hcol(K['h1'],len(r),.06)*(1+g);hi=rng.random(len(r))<.16;c[hi]=hcol(K['h2'],hi.sum(),.05);strands('n_fib',p,rng.uniform(.0013,.0021,len(r)),np.clip(c,0,1),sides=3,tip=.1,nb=sn[i])
 i=rng.choice(np.where(out&(sv[:,1]<HB+.14))[0],60);strands('n_fly',grow(shell,sv[i],sn[i],lambda p,n,s:flow(p,n,s)+n*.35+rng.normal(0,.1,n.shape),rng.uniform(.018,.04,60),k=9),np.full(60,.0006),hcol(K['h1'],60,.1),sides=3)
 # ---- sourcils
 for s,nm in((-1,'n_browL'),(1,'n_browR')):
+    if VAR not in('FILM','CONTE'):
+        nb_=5 if VAR=='FEUTRE' else 1;q_=[];w_=1.35 if K['old'] else .95
+        for j_ in range(nb_):
+            u=np.linspace(0,1,18);o_=(j_-(nb_-1)/2)*.0042
+            pp=drop(head,s*(E[0]-R*.62+u*max(R,.066)*1.32),E[1]+R+.011+.015*np.sin(u*2.3)+o_*(1-.5*u),.32);pp[:,2]+=.003;q_.append(pp-np.array([s*E[0],E[1]+R+.009,.165]))
+        q_=np.array(q_);rr=(.0034 if nb_>1 else .0082)*w_;_str(nm,q_,np.full(nb_,rr),np.tile(np.clip(lin(K['brow'])*1.15,0,1),(nb_,1)),sides=14,tip=.3,root=.75);continue
     n=620;u=rng.beta(1.1,1.2,n);Rr=drop(head,s*(E[0]-R*.62+u*R*1.32),E[1]+R+.008+.013*np.sin(u*2.3)+rng.normal(0,1,n)*(.0042-.0028*u)*K['bw']*SMO(u,-.25,.2),.32);N=nap(head,Rr)
     p=grow(head,Rr,N,lambda p,n,q:n*(.35-.3*q)+np.array([s*1.,.32-.6*q,0]),rng.uniform(.013,.021,n),k=6,lift=.004);p=clump(p,10,.35,n);p-=np.array([s*E[0],E[1]+R+.009,.165]);strands(nm,p,rng.uniform(.0008,.0013,n),hcol(K['brow'],n,.08),sides=3,nb=N)
 # ---- bonnet (cotes tricotees + revers)
@@ -134,6 +184,14 @@ if K['old']:
     build('n_band',band,(-.29,.42,-.3),(.29,.56,.3),.0042,lambda v,n:np.tile(lin('#1c1518'),(len(v),1)),uv=lambda v:v[:,:2]*30,ao=(.01,.03))
     n=420;u=rng.random(n);sg=rng.choice([-1,1],n);b0=np.array([-.243,.495,.03]);ax_=np.array([-.10,.95,-.3]);ax_/=np.linalg.norm(ax_);sd=np.array([0,.3,.95]);sd=sd-ax_*(sd@ax_);sd/=np.linalg.norm(sd);R0=b0+u[:,None]*.13*ax_
     ln=.024*np.sin(np.pi*np.clip(u*.88+.12,0,1))**.7;k=7;S=np.linspace(0,1,k)[None,:,None];p=R0[:,None]+S*ln[:,None,None]*(sg[:,None,None]*sd+ax_*.75)+S**2*np.array([-.004,0,0]);fc=np.where((u>.78)[:,None],hcol('#e8b04a',n,.1),hcol('#2f6a66',n,.12));strands('n_plume',p,np.full(n,.0011),fc,sides=3,nb=np.tile([-1.,0,.2],(n,1)))
+    if VAR in('PATE','BOIS','VINYLE'):
+        wb=lambda v,n:np.tile(lin('#efece4'),(len(v),1));z0=float(drop(head,np.array([0.]),np.array([MY+.024]),.3)[0,2]);zc=float(drop(head,np.array([0.]),np.array([MY-.034]),.3)[0,2]);g_={'VINYLE':.0006,'PATE':.0022,'BOIS':.002}[VAR]
+        def mou(P):
+            Q=sx(P);d=poly(Q,[(.004,MY+.027,z0+.004),(.026,MY+.024,z0+.002),(.05,MY+.017,z0-.012),(.066,MY+.029,z0-.026)],[.0088,.0105,.0072,.0024],.008);return d+g_*np.sin((Q[1]*.9-Q[0]*.35)*520)
+        _build('n_mous',mou,(-.09,MY-.02,z0-.06),(.09,MY+.06,z0+.03),.0026,wb,uv=lambda v:v[:,:2]*8,ao=(.006,.015))
+        def bar(P):
+            x,y,z=P;d=poly(P,[(0,MY-.036,zc-.012),(0,MY-.075,zc-.004),(0,MY-.135,zc+.012)],[.031,.024,.0035],.02);d=np.maximum(d,abs(x)*.25+y-(MY-.027));return d+g_*1.4*np.sin(x*(420-900*np.clip(MY-.03-y,0,.1))+y*14)
+        _build('n_barbe',bar,(-.06,MY-.16,zc-.07),(.06,MY,zc+.05),.0027,wb,uv=lambda v:v[:,:2]*8,ao=(.006,.015))
     # moustache et barbiche
     n=1500;u=rng.uniform(-1,1,n);Rr=drop(head,u*.036,MY+.026+.005*np.cos(u*2)+rng.normal(0,.0032,n),.3);N=nap(head,Rr);s_=np.sign(u)
     p1=grow(head,Rr,N,lambda p,n_,q:n_*(.3-.25*q)+np.stack([s_*1.,-.42+1.25*q*(abs(p[:,0])>.03),0*s_],1),rng.uniform(.026,.046,n)*(.65+.5*abs(u)),k=9,lift=.006);p1=clump(p1,24,.45,n);c1=hcol('#e9e6de',n,.07);strands('n_mous',p1,rng.uniform(.0009,.0014,n),c1,sides=3,nb=N)
@@ -158,7 +216,8 @@ def coat(P):
     d=ss(d,cap(Q,(.0,.99,.12),(.0,.80,.2),.062,.012),.02)                                   # encolure
     return d-.0008*noise(P,2.2)
 nv=lin(K['coat'])
-build('n_coat',coat,(-.32,.31,-.27),(.32,1.02,.27),.005,lambda v,n:np.tile(nv,(len(v),1))*(1+.09*noise(v.T,1.3))[:,None],uv=lambda v:np.stack([v[:,0]*30+v[:,2]*30,v[:,1]*30],1),ao=(.012,.035,.08))
+cv,cn=build('n_coat',coat,(-.32,.31,-.27),(.32,1.02,.27),.005,lambda v,n:np.tile(nv,(len(v),1))*(1+.09*noise(v.T,1.3))[:,None],uv=lambda v:np.stack([v[:,0]*30+v[:,2]*30,v[:,1]*30],1),ao=(.012,.035,.08))
+if VAR=='FEUTRE':duvet('n_duvetc',cv,cn,np.tile(nv,(len(cv),1)),26000,.011,cv[:,1]<.95)
 def lapel(P):
     Q=sx(P);x,y,z=P
     if K['X']['tenue']=='sweat':
@@ -175,4 +234,4 @@ if K['old']:
     def bow(P):
         Q=sx(P);x,y,z=P;d=ell(P,(0,.944,.127),(.016,.019,.014));w=np.maximum(np.maximum(abs(Q[1]-.944)-(.012+.34*np.clip(Q[0]-.008,0,.07)),Q[0]-.07),-(Q[0]-.004));w=np.maximum(w,abs(z-.122+.5*Q[0]**1.3)-.007-.003*np.cos((y-.944)*230)*SMO(.05-Q[0],0,.04))*.75-.004;return su(d,w,.008)
     build('n_bow',bow,(-.1,.9,.03),(.1,1.01,.16),.003,lambda v,n:np.tile(lin('#7c2030'),(len(v),1)),uv=lambda v:v[:,:2]*30,ao=(.008,.02))
-json.dump(dict(E=E,R=R,MY=MY,ST=ST,X=K['X'],hat=K['hat1'],coat=K['coat'],lap=K['lap'],by=E[1]+R+.009,fib=K['fib']),open(MESH+'/style.json','w'))
+json.dump(dict(E=E,R=R,MY=MY,ST=ST,X=K['X'],hat=K['hat1'],coat=K['coat'],lap=K['lap'],by=E[1]+R+.009,fib=K['fib'],V=VAR,kx=kx,ky=ky,peau=K['skin']),open(MESH+'/style.json','w'))

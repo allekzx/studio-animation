@@ -37,7 +37,7 @@ Pour adapter la mise en scène, partir du `film.js` de l'épisode le plus proche
 
 ## En cours
 - 03 Le phare (horreur) : Nora (forme 3) et la grande créature maigre, validées. Vidéo en fabrication, à valider avec sa légende.
-- 04 « 8 h 12 » : script validé (`episodes/04-8h12/SCRIPT.md`), images de Lina et M. Albin envoyées, style à valider avant fabrication.
+- 04 « 8 h 12 » : script validé (`episodes/04-8h12/SCRIPT.md`), images de Lina et M. Albin envoyées, style à valider avant fabrication. Six styles proposés le 2026-12-29 (`moteur/styles.sh` : FILM, PATE, FEUTRE, BOIS, VINYLE, CONTE) : Alex choisit. Nettoyer dans CONTE la mèche isolée à gauche de Lina.
 - Idée écartée : « Les objets trouvés », trop proche de courts-métrages existants. Prochaine belle histoire pressentie : « Les lettres jamais envoyées » (originalité à revérifier).
 
 ## Consignes d'Alex pour les histoires (2026-12-28)
