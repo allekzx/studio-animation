@@ -17,7 +17,7 @@ def pose(I,t):
         if k not in CA:CA[k]=bloc(*a,**q)
         c,a_=CA[k];return I*(1-a_*g)+c*a_*g
     for id,tx,a,b in S:
-        l=LI[id];d=l['end']-l['start'];u,v=l['start']+a*d-.03,(max(l['end'],l.get('sfin',0))+.28 if b==1 else l['start']+b*d)
+        l=LI[id];d=l['end']-l['start'];u,v=l['start']+a*d-.03,(max(l['end'],l.get('sfin',0))+.28 if b==1 else l['start']+b*d);v=min([v]+[q['start']-.03 for q in LI.values() if q['start']>l['start']])
         if u<=t<v:I=met(tx,tx,1440)
     J_=(255,222,92,255)
     if EV['ville']+.35<=t<EV['veille']-.05:I=met('Q',"Qui envoie|ces lettres ?",300,f=P1,co=J_,g=min(1,(t-EV['ville']-.35)/.15))
