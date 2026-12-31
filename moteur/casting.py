@@ -17,8 +17,8 @@ PE='#f3c3a3'
 F={
 # E. dessin anime tele : haricots, membres en spaghetti, yeux en points
 'EJEANNE':dict(cr=(0,.29,0,.245,.21,.22),pf=[(.02,.05,.05),(.05,.145,.13),(.13,.228,.20),(.25,.25,.222),(.37,.225,.205),(.46,.14,.13),(.50,.04,.04)],plat='point',ew=(.030,.044),E=(.098,.232),R=.044,no=(.178,.017,.010,.004,.010,0),my=.128,mw=.062,ear=(.245,.21,.036),neck=.035,hs=1.06,ny=.60,hair='couettes',cap=.335,niv=1),
-'EEMILE':dict(cr=(0,.40,0,.150,.16,.145),pf=[(.0,.05,.05),(.03,.125,.115),(.12,.152,.14),(.30,.150,.14),(.45,.150,.14),(.54,.11,.10),(.575,.03,.03)],plat='point',ew=(.018,.028),E=(.062,.345),R=.046,no=(.262,.034,.055,.004,.018,.022),my=.125,mw=.050,ear=(.150,.30,.038),neck=.035,hs=1.0,ny=.93,hair='houppe',niv=1),
-'EGASTON':dict(cr=(0,.27,0,.235,.19,.21),pf=[(-.02,.10,.09),(.02,.22,.19),(.10,.278,.235),(.20,.268,.232),(.31,.225,.20),(.41,.15,.135),(.46,.04,.04)],plat='point',ew=(.017,.026),E=(.068,.285),R=.040,no=(.205,.060,.048,.004,.02,.0),my=.080,mw=.07,ear=(.255,.21,.038),neck=.12,hs=1.0,ny=.60,hair='nu',niv=1),
+'EEMILE':dict(cr=(0,.40,0,.150,.16,.145),pf=[(.0,.05,.05),(.03,.125,.115),(.12,.152,.14),(.30,.150,.14),(.46,.150,.14)],dome=.125,plat='point',ew=(.018,.028),E=(.062,.345),R=.046,no=(.262,.034,.055,.004,.018,.022),my=.125,mw=.050,ear=(.150,.30,.038),neck=.035,hs=1.0,ny=.93,hair='houppe',niv=1),
+'EGASTON':dict(cr=(0,.27,0,.235,.19,.21),pf=[(-.02,.10,.09),(.02,.22,.19),(.10,.278,.235),(.20,.268,.232),(.31,.215,.192)],dome=.155,plat='point',ew=(.017,.026),E=(.068,.285),R=.040,no=(.205,.060,.048,.004,.02,.0),my=.080,mw=.07,ear=(.255,.21,.038),neck=.12,hs=1.0,ny=.60,hair='nu',niv=1),
 # F. cartoon des annees 50 : triangle, rectangle, cercle ; aretes vives
 'FJEANNE':dict(cr=(0,.35,0,.235,.13,.17),pf=[(.02,.022,.03),(.36,.262,.165),(.46,.215,.14),(.50,.06,.05)],ex=2.6,lin=1,plat='cinq',ew=(.042,.040),E=(.080,.262),R=.040,no=(.200,.012,.052,.003,.010,-.028),my=.128,mw=.048,ear=(.205,.27,.030),neck=.022,hs=.98,ny=1.02,hair='triangle',cap=.365,niv=1),
 'FEMILE':dict(cr=(0,.42,0,.120,.18,.12),pf=[(.0,.10,.09),(.015,.122,.115),(.58,.128,.12),(.60,.10,.10)],ex=5.,lin=1,plat='cinq',ew=(.034,.030),E=(.056,.405),R=.040,no=(.255,.016,.115,.003,.014,.035),my=.125,mw=.040,ear=(.122,.36,.040),neck=.026,hs=1.0,ny=1.22,hair='brosse50',niv=1),
@@ -60,7 +60,9 @@ PLAT=F.get('plat');F.setdefault('ja',(0,.18,.02,F['cr'][3],.13,.15));F.setdefaul
 SK={'JEANNE':'#f4c4a4','EMILE':'#efbfa2','GASTON':'#eda985'}[QUI] if FAM!='I' else {'JEANNE':'#dcc9c4','EMILE':'#cfc3bd','GASTON':'#d3b5a6'}[QUI];old=not J;NIV=F.get('niv') or {'D':1,'A':2,'B':3,'C':4}[ST]   # 1 simple ... 4 tres detaille
 xE,yE=F['E'];R=F['R'];MY=F['my']
 if 'pf' in F:
-    pq=np.array(F['pf'],float);_fi=(lambda i:(lambda y:np.interp(y,pq[:,0],pq[:,i]))) if F.get('lin') else (lambda i:PchipInterpolator(pq[:,0],pq[:,i]));pfa,pfb=_fi(1),_fi(2);EX=F.get('ex',2.)
+    pq=np.array(F['pf'],float)
+    if 'dome' in F:h_=F['dome'];l_=pq[-1];a_=np.linspace(0,np.pi/2,9)[1:]*.995;pq=np.vstack([pq,np.stack([l_[0]+h_*np.sin(a_),l_[1]*np.cos(a_),l_[2]*np.cos(a_)],1)])
+    _fi=(lambda i:(lambda y:np.interp(y,pq[:,0],pq[:,i]))) if F.get('lin') else (lambda i:PchipInterpolator(pq[:,0],pq[:,i]));pfa,pfb=_fi(1),_fi(2);EX=F.get('ex',2.)
 def skull(P):
     if 'pf' in F:
         x,y,z=P;yy=np.clip(y,pq[0,0],pq[-1,0]);a,b=pfa(yy),pfb(yy);r_=((np.abs(x)/a)**EX+(np.abs(z)/b)**EX)**(1/EX);d=(r_-1)*np.minimum(a,b)*(.6 if F.get('lin') else .75);return np.maximum(d,np.maximum(pq[0,0]-y,y-pq[-1,0])*.9)-(.008 if F.get('lin') else .004)
@@ -92,7 +94,7 @@ def head(P):
     ex,ey,er=F['ear'];sxz=ell(Q,(ex-.004,ey,-.015),(er*.42,er,er*.72),ry=-.45);sxz=su(sxz,ell(Q,(ex-.008,ey-er*.72,-.004),(er*.3,er*.34,er*.32)),.015);sxz=ss(sxz,ell(Q,(ex+er*.42,ey+er*.08,.006),(er*.3,er*.62,er*.40),ry=-.45),.012);sxz=su(sxz,ell(Q,(ex+er*.02,ey-er*.12,.012),(er*.16,er*.24,er*.2)),.01);d=su(d,sxz,.016)
     return d
 sk=lin(SK);rose=lin('#e8644f');zn1=zn+pn
-fk=[(rng.normal(xE,.032)*rng.choice([-1,1]),rng.normal(yn+.004,.012),rng.uniform(.0014,.0028)) for _ in range({1:0,2:12,3:30,4:64}[NIV])]+[(rng.normal(0,.016),rng.normal(yn+.022,.008),rng.uniform(.0013,.0022)) for _ in range({1:0,2:3,3:6,4:14}[NIV])] if J else []
+fk=[(rng.normal(xE,.032)*rng.choice([-1,1]),rng.normal(yn+.004,.012),rng.uniform(.0014,.0028)*(1.7 if FAM=='E' else 1)) for _ in range(16 if FAM=='E' else {1:0,2:12,3:30,4:64}[NIV])]+[(rng.normal(0,.016),rng.normal(yn+.022,.008),rng.uniform(.0013,.0022)) for _ in range({1:0,2:3,3:6,4:14}[NIV])] if J else []
 def hc(v,n):
     x,y,z=v.T;ax=abs(x);c=np.tile(sk,(len(v),1));G=lambda cx,cy,r,q=1:np.exp(-((ax-cx)**2+((y-cy)*q)**2)/r**2)*(z>0)
     q={'JEANNE':1.15,'EMILE':.9,'GASTON':1.45}[QUI];c=blend(c,.42*q*G(F['ck'][0]*1.0,yn-.012,.05,1.2),rose);c=blend(c,.36*q*np.exp(-(x**2+(y-yn+dn)**2)/(rn*1.6+.004)**2)*SMO(z,zn-.005,zn+.02),rose);c=blend(c,.42*np.exp(-(((ax-F['ear'][0]-.012)/.02)**2+((y-F['ear'][1])/(F['ear'][2]*1.0))**2+((z+.01)/.035)**2)),rose)
@@ -129,7 +131,14 @@ class Meches:
             w=((p[i:i+4000,None]-C[None])**2).sum(2);j=np.argsort(w,1)[:,:3];ww=1/(np.take_along_axis(w,j,1)+1e-5);o[i:i+4000]=(D[j]*ww[...,None]).sum(1)
         return o/(np.linalg.norm(o,axis=1,keepdims=True)+1e-9)
 def poils(nom,S,lo,hi,h1,h2,n,lg,ep=(.0011,.0018),res=.005,vol='n_hair',mass=1,ex=None):
-    c0=lin(h1);build(vol,S,lo,hi,res,lambda v,n_:np.tile(c0*(1.22 if NIV==1 or FAM in 'EFGHIK' else .8 if NIV==2 else .62),(len(v),1))*(1+.1*noise(v.T,1.5))[:,None],ao=(.012,.03,.06),aos=.9)
+    c0=lin(h1)
+    if FAM=='E' and S.L:
+        def ch(v,n_):
+            f=S.flux(v);sd=np.cross(f,n_);sd/=np.linalg.norm(sd,axis=1,keepdims=True)+1e-9;A=np.concatenate([(q[:-1]+q[1:])/2 for q,_ in S.L]);w=np.empty(len(v))
+            for i in range(0,len(v),4000):j=((v[i:i+4000,None]-A[None])**2).sum(2).argmin(1);w[i:i+4000]=((v[i:i+4000]-A[j])*sd[i:i+4000]).sum(1)
+            q=np.sin(w*2*np.pi/.0165+.9*noise(v.T,1.1));k=(1-.42*SMO(q,.62,.90)+.30*SMO(-q,.80,.95));return np.tile(c0*1.22,(len(v),1))*k[:,None]
+        build(vol,S,lo,hi,.0036,ch,ao=(.012,.03,.06),aos=.9);return
+    build(vol,S,lo,hi,res,lambda v,n_:np.tile(c0*(1.22 if NIV==1 or FAM in 'EFGHIK' else .8 if NIV==2 else .62),(len(v),1))*(1+.1*noise(v.T,1.5))[:,None],ao=(.012,.03,.06),aos=.9)
     if NIV==1:return
     n=int(n*{2:.6,3:1.,4:1.75}[NIV]);ep=tuple(np.array(ep)*{2:1.35,3:1.,4:.8}[NIV])
     ax=[np.arange(l,h+.006,.006) for l,h in zip(lo,hi)];v=marching_cubes(S(np.meshgrid(*ax,indexing='ij')),0,spacing=(.006,)*3)[0]+np.array(lo);N=nap(S,v);ok=head(v.T)>.004
@@ -181,7 +190,10 @@ if J:
         for s in(-1,1):S.m([(0,capy+.02,z(0,capy)-.02),(s*.07,capy-.02,z(.07,capy-.02)+.0),(s*.15,yE+.05,z(.15,yE+.05)-.01),(s*.185,yE-.05,.08)],[.02,.028,.026,.006])
     # la casquette couvre le haut
     def coupe(P,d):return np.maximum(d,P[1]-.07*(P[2]+.03)-(capy-.012))
-    S.c=coupe;B0=(-.42,-.53,-.42)
+    
+    if FAM=='E':S.c=lambda P,d:np.maximum(d,P[1]+.05*P[0]-.05*(P[2]+.03)-(capy-.020))
+    else:S.c=coupe
+    B0=(-.42,-.53,-.42)
     poils('n_fib',S,B0,B1,H1,H2,26000,(.05,.10))
 else:
     yt_=lambda x0:cy+ry*np.sqrt(max(.05,1-(x0/(rx*1.02))**2))
@@ -298,15 +310,24 @@ def coat(P):
     d=np.maximum(d,-(np.maximum(fo(P)+.024,-(y-yb-.045))))                                      # ourlet creux
     if not GA:d=ss(d,np.maximum(abs(x-.012)-.0022,-z)-.0004,.006)
     if GA:d=d-.0022*np.cos(th*46)*(y<yb+.05)-.0*x                                       # bord cotes
+    if FAM=='E' and not GA:
+        a0,_,_=pr(yb+lg*.36);px,py,pw,ph=float(a0)*.56,yb+lg*(.30 if EM else .24),float(a0)*.30,lg*.055;fl=np.maximum(np.maximum(abs(Q[0]-px)-pw,abs(y-py)-ph*(1-.35*((Q[0]-px)/pw)**2)),-z)*.8;d=np.minimum(d,np.maximum(d-.0062,fl))
+        if EM:tp=np.maximum(np.maximum(abs(x-a0*.55)-.024,abs(y-yb-lg*.78)-.006),-z);d=np.minimum(d,np.maximum(d-.004,tp))
+    if FAM=='E' and GA:d=d-.0035*np.cos(th*52)*((y<yb+.042)|(y>yt-.085))
     return d-(.0007 if NIV>1 else 0)*noise(P,2.2)
 def cc(v,n):
     c=np.tile(lin(col[0]),(len(v),1))
+    if FAM=='E' and not GA:
+        x_,y_,z_=v.T;f_=z_>0;a0,_,_=pr(yb+lg*.36);px,py,pw,ph=float(a0)*.56,yb+lg*(.30 if EM else .24),float(a0)*.30,lg*.055;u=(abs(x_)-px)/pw;w=(y_-py)/ph;bo=f_&(abs(u)<.80)&(abs(w+.52*(1-.35*u*u))<.11);sp=np.sin((x_+y_)*2*np.pi/.0085)>-.1
+        c=np.where((bo&sp)[:,None],c*1.75+.02,c);ou=(abs(y_-yb-(.040 if J else .016))<.0022)&(np.sin(np.arctan2(x_,z_)*90)>-.2);c=np.where(ou[:,None],c*1.7+.02,c);fe=f_&(abs(x_-.034)<.0020)&sp;c=np.where(fe[:,None],c*1.6+.015,c)
+        if EM:c=np.where((f_&(abs(x_-a0*.55)<.017)&(y_>yb+lg*.785)&(y_<yb+lg*.835-.35*abs(x_-a0*.55)))[:,None],lin('#c8382c'),c)
     if GA:c=np.where((((v[:,1]-yb)/(.052 if ST!='B' else .066))%1<.36)[:,None],lin('#f1e2c4'),c)
     if J:c=np.where((v[:,1]<yb+.028)[:,None],lin('#d8a448'),c)
     return c*(1+(.09 if NIV>1 else 0)*noise(v.T,1.3))[:,None]
 m=max(p[:,1].max(),C['sh'][0]+C['arm'][2])+.04;mz=p[:,2].max()+p[:,3].max()+.04
 uvc=lambda v:np.stack([v[:,0]*30+v[:,2]*30,v[:,1]*30],1)
-build('n_coat',coat,(-m,yb-.03,-mz),(m,yt+.03,mz),.0052,cc,uv=uvc,ao=(.012,.035,.08))
+uvt=(lambda v:np.stack([np.arctan2(v[:,0],v[:,2])*float(p[:,1].mean())*30,v[:,1]*30],1)) if FAM=='E' else uvc
+build('n_coat',coat,(-m,yb-.03,-mz),(m,yt+.03,mz),.0036 if FAM=='E' else .0052,cc,uv=uvt,ao=(.012,.035,.08))
 # jambes et chaussures
 lx,lr,sr=C['leg'];hy=yb+.06
 def legs(P):Q=sx(P);x,y,z=Q;d=cap(Q,(lx,.05,0),(lx,hy+.06,0),lr*.92,lr*(1.0 if J else 1.12));d=np.maximum(d,.035-y);return d-(.0 if J else .0022*np.sin(y*110+3*np.sin(np.arctan2(x-lx,z)))*SMO(.22-y,0,.16))-.0005*noise(P,2.)

@@ -1,0 +1,1 @@
+ffmpeg -y -loglevel error -framerate 15 -i x5/%04d_ok.png -i xmix5.wav -map 0:v -map 1:a -vf fps=30,format=yuv420p -c:v libx264 -crf 15 -preset medium -af afade=t=out:st=15.6:d=.3,loudnorm=I=-14:TP=-1.3:LRA=11 -ar 48000 -c:a aac -b:a 192k -movflags +faststart -t 15.9 -shortest envoi/lettres-extrait.mp4
