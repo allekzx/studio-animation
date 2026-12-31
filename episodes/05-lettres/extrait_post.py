@@ -10,7 +10,7 @@ def bloc(l,y,f=P,co=(255,255,255,255),bo=(48,22,54,255),ep=9,rot=0):
     for k,t in enumerate(l.split('|')):d.text((540,y+k*f.size*1.18),t,font=f,fill=co,anchor='mm',stroke_width=ep,stroke_fill=bo)
     if rot:im=im.rotate(rot,center=(540,y),resample=Image.BICUBIC)
     a=np.array(im).astype(np.float32)/255;return a[...,[2,1,0]],a[...,3:]
-S=[('g0',"Émile !",0,.36),('g0',"Ouvre cette porte !",.36,1),('g1',"C'est toi qui m'as|écrit ça ?!",0,1),('e1',"Euh… oui.",0,.45),('e1',"Il y a vingt ans.",.45,1),('e2',"Mais je ne l'ai|jamais postée !",0,1),('g2',"Mais alors…",0,.42),('g2',"qui l'a envoyée ?",.42,1),('j0',"Oups !",0,1)]
+S=[('g0',"Émile !",0,.36),('g0',"Ouvre cette porte !",.36,1),('g1',"C'est toi qui m'as|écrit ça ?!",0,1),('e1',"Oui, c'est moi.",0,.47),('e1',"Il y a vingt ans.",.47,1),('e2',"Mais je ne l'ai|jamais postée !",0,1),('g2',"Mais alors…",0,.42),('g2',"qui l'a envoyée ?",.42,1),('j0',"Oups !",0,1)]
 CA={}
 def pose(I,t):
     def met(k,*a,g=1.,**q):

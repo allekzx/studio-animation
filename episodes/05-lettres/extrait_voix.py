@@ -8,7 +8,7 @@ from scipy.signal import resample_poly
 SR=24000;VX=dict(G=5,E=8,J=0)
 V=lambda w,i,tx,sp,g,j={},n=7:('v',i,w,tx,sp,g,j,n)
 SC=[('+',.62),V('G','g0',"Émile ! Ouvre cette porte !",1.06,1.25,dict(cri=.55)),('+',.42),('e','ouvre'),('+',.72),V('G','g1',"C'est toi qui m'as écrit ça ?!",1.04,1.15,dict(cri=.35)),('+',.30),('e','lit'),('+',.62),
-V('E','e1',"Euh... oui. Il y a vingt ans.",.95,.95,dict(peur=.25)),('+',.28),('e','deux'),('+',.12),V('E','e2',"Mais je ne l'ai jamais postée !",1.03,1.1,dict(cri=.15)),('+',.45),V('G','g2',"Mais alors... qui l'a envoyée ?",.98,1.),('+',.25),('e','tourne'),('+',.75),('e','jeanne'),('+',.85),V('J','j0',"Oups !",1.0,1.1),('+',1.75),('e','fin')]
+V('E','e1',"Oui, c'est moi. Il y a vingt ans.",.96,1.05,dict(peur=.12)),('+',.28),('e','deux'),('+',.12),V('E','e2',"Mais je ne l'ai jamais postée !",1.03,1.1,dict(cri=.15)),('+',.45),V('G','g2',"Mais alors... qui l'a envoyée ?",.98,1.),('+',.25),('e','tourne'),('+',.75),('e','jeanne'),('+',.85),V('J','j0',"Oups !",1.0,1.1),('+',1.75),('e','fin')]
 wd=lambda q:set(''.join(c if c.isalnum() else ' ' for c in q.lower().replace('20','vingt')).split())
 t=0;L=[];E={};buf=[]
 for s in SC:
