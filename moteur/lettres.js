@@ -1,0 +1,29 @@
+// « Les lettres jamais envoyées » : scènes 3D des propositions de style (boîte aux lettres, écriture, livre animé)
+import './da2.js';import {casquette,rue,papierA} from './lettres_outils.js';
+const {P,pose,T,V,loft,vue,cam,spot,pt,normales,profondeur,masque,tx,cv}=window.outils;const S=window.S2;const PI=Math.PI;
+const std=o=>new T.MeshStandardMaterial(o),boite=(p,g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+await Promise.all(['cedarville-cursive','homemade-apple','la-belle-aurore','reenie-beanie','limelight','poiret-one'].map(async n=>{try{const f=new FontFace(n,`url(pol/${n}.ttf)`);await f.load();document.fonts.add(f)}catch(e){console.log('da3 police',n)}}));
+export const lettre=(adr,o={})=>{const w=o.w||.27,h=w*.64,t=tx(1024,656,(c,W,H)=>{c.fillStyle=o.c||'#f3e6c8';c.fillRect(0,0,W,H);for(let i=0;i<2600;i++){c.fillStyle=`rgba(120,80,30,${Math.random()*.07})`;c.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*7,1)}c.strokeStyle='rgba(120,85,40,.35)';c.lineWidth=3;if(o.dos){c.beginPath();c.moveTo(0,0);c.lineTo(W/2,H*.56);c.lineTo(W,0);c.moveTo(0,H);c.lineTo(W*.4,H*.46);c.moveTo(W,H);c.lineTo(W*.6,H*.46);c.stroke();c.fillStyle='#a32a22';c.beginPath();c.arc(W/2,H*.55,62,0,7);c.fill();c.fillStyle='rgba(255,190,160,.35)';c.beginPath();c.arc(W/2-8,H*.55-9,40,0,7);c.fill()}else{c.fillStyle='#22315e';c.font=`${o.f||104}px cedarville-cursive`;c.textAlign='center';adr.split('|').forEach((l,i)=>c.fillText(l,W*.47,H*.5+i*125))}});const g=new T.BoxGeometry(w,h,.0035),m=std({map:t,roughness:.9}),b=std({color:'#e6d6b2',roughness:.9});return new T.Mesh(g,[b,b,b,b,m,m]).add(new T.Object3D())&&(()=>{const q=new T.Mesh(g,[b,b,b,b,m,m]);q.castShadow=q.receiveShadow=true;return q})()};
+// ---- 1. vu de l'intérieur de la boîte aux lettres
+S.boite=async(W,H)=>{const A=await P('JEANNE_PEINT'),sc=new T.Scene();sc.background=new T.Color('#0b1730');sc.fog=new T.Fog('#142a50',1.4,7.5);casquette(A);
+ const G=pose(sc,A,{x:.0,z:-.78,ry:.0,h:0,t:[.02,-.1,.07],f:{open:1.05,bi:-.55,bh:.012,smile:.35,talk:.1,lx:.12,ly:-.3},m:[null,{p:[.215,1.0,.775],r:[-.25,-.5,1.25],c:[.9,-.6,-.2]}]});G.position.y=-1.15;
+ rue(sc,{z:-3.2,y:-1.35});
+ const me=std({color:'#5a2a22',roughness:.5,metalness:.55}),R=()=>Math.random();const usure=tx(1024,1024,(c,w,h)=>{c.fillStyle='#7b2f24';c.fillRect(0,0,w,h);for(let i=0;i<1500;i++){const x=R()*w,y=R()*h;c.fillStyle=`rgba(${R()<.5?'30,14,10':'150,90,60'},${R()*.16})`;c.beginPath();c.ellipse(x,y,R()*26,R()*9,R()*3,0,7);c.fill()}c.strokeStyle='rgba(225,180,140,.28)';for(let i=0;i<120;i++){c.lineWidth=.5+R();const x=R()*w,y=R()*h;c.beginPath();c.moveTo(x,y);c.lineTo(x+R()*90-45,y+R()*40-20);c.stroke()}});me.map=usure;me.color.set('#fff');
+ const sw=.36,y0=-.2,y1=.27,ep=.035,X=.62,Y=.95,bx=(a,b,c,d,z,e,m=me)=>boite(sc,new T.BoxGeometry(b-a,d-c,e),m,(a+b)/2,(c+d)/2,z);
+ bx(-X,-sw,-Y,Y,0,ep);bx(sw,X,-Y,Y,0,ep);bx(-sw,sw,-Y,y0,0,ep);bx(-sw,sw,y1,Y,0,ep);for(const s of[-1,1]){const q=boite(sc,new T.BoxGeometry(.03,2*Y,1.6),me,s*X,0,.8)}boite(sc,new T.BoxGeometry(2*X,.03,1.6),me,0,-.64,.8);boite(sc,new T.BoxGeometry(2*X,.03,1.6),me,0,.72,.8);
+ const lai=std({color:'#c8934a',roughness:.35,metalness:.8});bx(-sw-.03,sw+.03,y1-.004,y1+.022,.024,.02,lai);bx(-sw-.03,sw+.03,y0-.022,y0+.004,.024,.02,lai);bx(-sw-.03,-sw+.004,y0,y1,.024,.02,lai);bx(sw-.004,sw+.03,y0,y1,.024,.02,lai);for(const x of[-sw-.013,sw+.013])for(const y of[y0-.01,y1+.01]){const r=boite(sc,new T.SphereGeometry(.012,16,10),lai,x,y,.036)}
+ // clapet relevé, vu par la tranche
+ const cl=boite(sc,new T.BoxGeometry(2*sw,.012,.2),lai,0,y1+.03,-.1);cl.rotation.x=-.25;
+ // la lettre qui entre
+ const L=lettre('à mon frère',{w:.29,f:130});L.position.set(.03,-.15,.05);L.rotation.set(-1.08,.10,-.10,'YXZ');sc.add(L);
+ // lettres anciennes au fond, qui luisent doucement
+ const N=['pardon','je t\'aime','pour maman','merci','reviens','à Louise','pour toi','papa','à toi','un jour'];let k=0;const ran=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647})();
+ for(let r=0;r<4;r++)for(let i=0;i<6;i++){const q=lettre(N[k++%N.length],{w:.27+.08*ran(),f:150,c:['#f3e6c8','#efd9b4','#e9dfd0','#f5ead6'][k%4],dos:k%5==3});q.position.set((i-2.5)*.2+ran()*.1-.05,-.60+r*.035+(ran()*.05)+(.0+.10*(3-r)*.5),.18+r*.17+ran()*.07);q.rotation.set(-.62-ran()*.55,(ran()-.5)*.9,(ran()-.5)*1.1,'YXZ');sc.add(q)}
+ sc.add(new T.HemisphereLight('#6f9ae0','#6a3a1c',.55));spot(sc,'#ffc27a',15,[1.7,1.5,.0],[0,.0,-.8],.6,.7);spot(sc,'#6fa0ff',26,[-1.9,1.2,-.2],[0,.0,-.8],.6,.8,0);spot(sc,'#a9ccff',22,[-.35,.95,-1.9],[.02,-.6,.65],.34,.55);pt(sc,'#ffb15c',.62,[0,-.36,.5],1.5);pt(sc,'#ffc98a',.42,[.0,.10,.36],.8);pt(sc,'#ffb870',.34,[.05,-.28,-.36],1.0);
+ const c=cam(64,[.0,.0,.84],[0,-.105,0]);return{img:vue(sc,c,W,H,T.ACESFilmicToneMapping,1.2),pro:profondeur(sc,c,W,H)}};
+// ---- 2. portrait pour l'écriture
+S.ecrit=async(W,H)=>{const A=await P('JEANNE_PEINT'),sc=new T.Scene();sc.background=new T.Color('#fff');casquette(A);const G=pose(sc,A,{x:-.1,z:0,ry:.42,h:0,t:[.16,.06,.09],f:{open:.72,bi:-.5,bh:.012,smile:.3,talk:.02,lx:.25,ly:-.75,low:.1},m:[{p:[.0,.8,.38],r:[-.15,.2,-.9]},{p:[.22,.82,.34],r:[-.15,-.2,.9]}]});
+ const L=lettre('',{w:.34,c:'#ffffff'});L.position.set(.09,.875,.40);L.rotation.set(-.38,.12,.02,'YXZ');G.add(L);sc.add(new T.HemisphereLight('#fff','#777',.75));spot(sc,'#fff',30,[2.0,2.6,2.4],[0,1.1,0],.5,.6);spot(sc,'#fff',14,[-1.6,1.8,-1.4],[0,1.2,0],.5,.8,0);
+ const c=cam(27,[.02,1.2,2.75],[.0,1.07,0]);return{img:vue(sc,c,W,H,T.LinearToneMapping,1),nor:normales(sc,c,W,H),mas:masque(sc,c,W,H,o=>o===L?'#ff0000':dans2(o,A.G)?'#00ff00':null)}};
+const dans2=(o,r)=>{while(o){if(o===r)return true;o=o.parent}return false};
+await import('./lettres_popup.js').then(()=>import('./lettres_2d.js')).catch(e=>console.log('da3 popup',e.message));window.readyL=1;

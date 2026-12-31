@@ -18,6 +18,8 @@ K.update(tilt=-.23,scalp='#3a1d14',old=0.,ears=0.)
 K.update({
  'LINA':dict(E=(.083,.254,.111),R=.073,kx=.97,ky=1.06,low=(.163,.142),chk=(.09,.18,.07,.054),chin=(.032,.03,.075),nose=.92,pt=.003,hair=.8,wave=.55,dens=1.3,hat1=0,buns=((0.,.605,-.09,.112),),skin='#cf9068',rose=.75,fr=.55,hs='#2b1811',h1='#3b2218',h2='#5a3423',brow='#22130f',bw=1.15,coat='#e2583e',lap='#cf4a33',knit='#fff1d8',
    X=dict(lash=1.3,wing=.2,mw=.047,lips=1.15,iris=['#e0a85a','#935a28','#40210f',.8,.37],lip='#b5524a',tenue='sweat')),
+ 'JEANNE':dict(E=(.08,.255,.113),R=.066,kx=.94,ky=1.12,low=(.16,.142),chk=(.09,.18,.068,.052),chin=(.031,.029,.074),nose=1.0,pt=.006,hair=1.0,wave=.7,dens=1.3,hat1=1,skin='#f2c3a4',rose=1.25,fr=1.1,hs='#5a1f0d',h1='#8c3214',h2='#c8602a',brow='#6e2a12',bw=1.0,hat='#e9dcc0',coat='#1f5a4a',lap='#17453a',knit='#c8452f',
+   X=dict(lash=1.0,wing=.08,mw=.045,lips=1.0,iris=['#a8c8a0','#4f7f5a','#1c3a28',.78,.36],lip='#b9574c',tenue='caban')),
  'ALBIN':dict(E=(.076,.262,.112),R=.06,kx=.9,ky=1.24,low=(.165,.15),chk=(.092,.185,.062,.05),chin=(.04,.034,.07),jaw=.03,nose=1.45,pt=.012,hair=.6,dens=1.5,skin='#efbfa2',rose=.95,fr=.25,hs='#c9c6c0',h1='#d9d6cf',h2='#fffdf6',brow='#efece4',bw=2.1,hat='#7c2030',coat='#b98a55',lap='#8e6338',knit='#fbf8f0',tilt=.05,scalp='#b9b0a8',old=1.,ears=1.,
    X=dict(lash=.45,wing=0.,mw=.045,lips=.75,iris=['#a9cbe0','#5d8bab','#25435a',.78,.36],lip='#b9665c',tenue='manteau'))}[ST])
 if K['old']:lin0=lin
@@ -37,7 +39,8 @@ if VAR=='CONTE':
     else:K.update(skin='#ddcdc2',coat='#4d4a47',lap='#33302f',hat='#3d1520',h1='#b9bcc2',hs='#9a9da5',h2='#e6e8ec',knit='#cfc9bd');K['X'].update(iris=['#dfe8ee','#93a7b5','#3d4b58',.6,.2],lip='#8a5a58')
 if VAR=='PEINT':   # proportions plus proches du reel : petits yeux, visage taille, pour la peinture et la camera de surveillance
     mul(kx=.93,ky=1.17,nose=1.2,rid=1.2,rose=.9,bw=.85);K.update(fr=.5,E=(.071,.262,.121) if LI else (.068,.266,.124),R=.052 if LI else .046,chk=(.09,.18,.066,.05))
-    if LI:K.update(hair=1.15,wave=.9,hs='#1d100d',h1='#2c1913',h2='#5b3322',coat='#c7452b',lap='#a83722');K['X'].update(lash=1.0,wing=.12,mw=.043)
+    if FORME=='JEANNE':pass
+    elif LI:K.update(hair=1.15,wave=.9,hs='#1d100d',h1='#2c1913',h2='#5b3322',coat='#c7452b',lap='#a83722');K['X'].update(lash=1.0,wing=.12,mw=.043)
     else:K.update(coat='#a87a45',lap='#6f4a28',hat='#7a1a28')
 if VAR!='FILM':
     from scipy.spatial import cKDTree
