@@ -101,11 +101,13 @@ def anime(v):
 def stop(v):
     c=charge(v);u=c.u;I=rd(v,'stop_beaute');p=cv2.imread(f'r_{v}_stop_pro.png').astype(np.float32);d=(p[...,2]+p[...,1]/255)/255*16;ci=(d<.01);d=np.where(ci,14,d);sk=degrade(c,'#1c2c5e','#38508c','#a0708e','#e89a78')*(1+.03*bruit(c,1.2)+.05*bruit(c,30))[...,None]
     for _ in range(26):cv2.circle(sk,(int(c.R.integers(0,c.W)),int(c.R.integers(0,int(c.H*.4)))),int(c.R.uniform(2,4.5)*u),(.75,.93,1.),-1,cv2.LINE_AA)
-    I=np.where(ci[...,None],sk,I);li=np.clip(I,0,1)**2.2;f0=5.55 if v=='scene' else 2.9;cc=np.clip((d-f0-.25)/(4.2 if v=='scene' else 2.),0,1);out=li.copy();niv=[0,3,6.5,11,16];B=[li]
+    I=np.where(ci[...,None],sk,I);li=np.clip(I,0,1)**2.2;pe=p[...,0]>127;f0=float(np.percentile(d[pe],70)) if pe.any() else 5.5;cc=np.clip((d-f0-.25)/(4.2 if v.startswith('scene') else 2.),0,1);out=li.copy();niv=[0,3,6.5,11,16];B=[li]
     po=(1+2.0*(li.max(2)>.75)).astype(np.float32)
     for r in niv[1:]:r=int(r*u);K=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,)*2).astype(np.float32);m=(cc>.02).astype(np.float32)*po;A=cv2.filter2D((li*m[...,None]).astype(np.float32),-1,K);N=cv2.filter2D(m,-1,K);B.append(np.where(N[...,None]>.5,1.0*(A/np.maximum(N,1e-3)[...,None]),li))
     q=cc*4;out=sum(b*np.clip(1-np.abs(q-i),0,1)[...,None] for i,b in enumerate(B));m=G((cc<=.02).astype(np.float32),1.0*u)[...,None];out=out*(1-m)+li*m;I=np.clip(out,0,1.4)**(1/2.2)
     b=G(np.clip(I-.82,0,1),26*u);I=I+b*.5;f=np.zeros_like(cc)
+    if v.endswith('I'):   # conte gothique : clair de lune, brume, fenetres comme seules taches chaudes
+        lu_=np.clip(I,0,1).mean(2,keepdims=True);ch=np.clip((I[...,2:3]-I[...,0:1]-.10)*1.6,0,1);J=mix(lu_,I,.52);J=J*np.array([1.05,.93,.70]);J=mix(J,J*J*(3-2*J),.6);wn=G(c.lum,2*u)[...,None];J=J*(1-wn)+I*wn*np.array([.55,.90,1.05]);J=mix(J,I*np.array([.62,.72,.95]),ch*.45*c.per[...,None]);bm=np.clip((c.y/c.H-.62)/.3,0,1)*np.clip((d-f0)/5,0,.75);J=mix(J,hx('#8fb0b8'),bm[...,None]);h_=G(c.lum,40*u)[...,None];J=1-(1-np.clip(J,0,1))*(1-h_*np.array([.15,.5,.9])*.8);I=J
     for _ in range(70):x,y=c.R.integers(0,c.W),c.R.integers(0,c.H);a=c.R.uniform(0,3);r=c.R.uniform(1.6,5)*u;cv2.ellipse(f,((float(x),float(y)),(float(r*2.4),float(r*1.5)),float(a*57)),float(c.R.uniform(.7,1)),-1,cv2.LINE_AA)
     f=G(f,.9*u)+.35*G(np.roll(f,(3,2),(0,1)),2*u);I=mix(I,np.array([.95,.95,.97]),np.clip(f,0,.95)[...,None]);L=I.mean(2,keepdims=True);I=L+(I-L)*1.05;I=I*(1.05-.5*np.clip(((c.x/c.W-.48)/.74)**2+((c.y/c.H-.55)/.76)**2-.22,0,1))[...,None]+.010*bruit(c,.7)[...,None];ecrit(v,'stop',I)
 # --------------- 6. peinture en mouvement : la matiere et la lumiere sont faites de coups de brosse
@@ -134,5 +136,39 @@ def peinture(v):
     det=np.clip(np.abs(I-G(I,5*u)).mean(2)*13,0,1)*M;det=G(det,1.2*u)[...,None]*.62;T=T*(1-det)+I*det;Rl=G(Rl,.8*u);ex=cv2.Sobel(Rl,cv2.CV_32F,1,0)*.7+cv2.Sobel(Rl,cv2.CV_32F,0,1)*.7;T=T*(1+np.clip(ex*.07,-.13,.18)[...,None])
     for _ in range(85):x,y=r.integers(0,W),r.integers(0,H);q=r.uniform(2,7.5)*u;a=r.uniform(.8,2.);cv2.line(T,(int(x),int(y)),(int(x+np.cos(a)*q*1.3),int(y+np.sin(a)*q*1.3)),(1.,.97,.93),max(1,int(q)),cv2.LINE_AA)
     to=(np.sin(c.x*np.pi/2.3)*np.sin(c.y*np.pi/2.3))*.012;T=T*(1+to[...,None])*(1.05-.35*np.clip(((c.x/W-.5)/.78)**2+((c.y/H-.55)/.8)**2-.25,0,1))[...,None];ecrit(v,'peinture',T)
+def etoile(I,x,y,q,co,n=4,ep=2.):
+    for i in range(n):
+        a=np.pi*i/n;k=q*(1 if i%2==0 else .55);cv2.line(I,(int(x-np.cos(a)*k),int(y-np.sin(a)*k)),(int(x+np.cos(a)*k),int(y+np.sin(a)*k)),tuple(map(float,co)),max(1,int(ep)),cv2.LINE_AA)
+def disque(c,x,y,q):m=np.zeros((c.H,c.W),np.float32);cv2.circle(m,(int(x*c.W),int(y*c.H)),int(q*c.W),1.,-1,cv2.LINE_AA);return m[...,None]
+# --------------- dessin anime tele : couleurs bonbon, aplats, gros contour
+def tele(v):
+    c=charge(v);u=c.u;alb=cv2.bilateralFilter(c.alb.astype(np.float32),0,.10,4*u);alb=np.clip(sat(alb,1.12)*1.10+.05,0,1);k=np.where(c.lum+c.ciel>0,1,G(c.k,4*u))
+    fond=mix(alb,hx('#a8dcf0'),.30);fond=mix(fond,np.clip(sat(fond,1.1)+.05,0,1),.6);ci=degrade(c,'#3f5fc0','#7d8fe6','#f7b4d8','#ffe2c4').astype(np.float32).copy();ci=mix(ci,hx('#fff3c4'),disque(c,.90,.10,.058)*(1-disque(c,.875,.088,.050)))
+    ci=ci.astype(np.float32).copy();r=np.random.default_rng(4)
+    for _ in range(26):etoile(ci,r.uniform(0,c.W),r.uniform(0,c.H*.42),r.uniform(5,13)*u,(1,1,1),2,3*u)
+    A=np.where(c.per[...,None]>0,alb,np.where(c.ciel[...,None]>0,ci,fond));om=np.clip(A*np.array([.98,.80,.86]),0,1);I=mix(om,A,SM(k,.27,.30)[...,None])
+    n=G(c.nor,6*u);hl=SM(n[...,1]*.55-n[...,0]*.5+n[...,2]*.45,.86,.875)*c.per*(k>.3)*(alb.max(2)<.97);I=mix(I,np.clip(A*1.08+.10,0,1),hl[...,None]*.55)
+    e,ei=bords(c,1.3,.5);t=np.maximum(e,ei*.0);tp=np.clip(G(t*c.per,1.8*u)*3.0-.55,0,1);sil=np.clip(1.5-np.abs(G(c.per,3.2*u)-.42)*4.2,0,1);tf=np.clip(G(t*(1-c.per),1.2*u)*1.8-.3,0,1)*(1-c.ciel*.0)
+    I=mix(I,np.clip(fond*np.array([.72,.52,.58]),0,1),(tf*(1-c.per))[...,None]*.8);I=mix(I,hx('#3a1c3c'),np.clip(np.maximum(tp,sil),0,1)[...,None]);I=mix(I,np.ones(3),np.clip(flocons(c,48,4,10,.5),0,1)[...,None]*.95);ecrit(v,'tele',I)
+# --------------- cartoon annees 50 : papier decoupe et gouache, pas de contour, palette courte
+def cinquante(v):
+    c=charge(v);u=c.u;pal=np.stack([hx(h) for h in('#f4e4c4','#e8a33c','#e2563a','#1f6f74','#17324d','#8fbfae','#f0b9a0','#7a2f3a','#a9482c','#3d5f8f')])
+    a=cv2.bilateralFilter(c.alb.astype(np.float32),0,.12,6*u);a=cv2.medianBlur((np.clip(a,0,1)*255).astype(np.uint8),2*int(3*u)+1).astype(np.float32)/255;d=((a[:,:,None]-pal[None,None])**2*np.array([.8,1.,1.1])).sum(3);w=np.exp(-d/.012);w/=w.sum(2,keepdims=True)+1e-9;P=(w@pal).astype(np.float32);peau=(c.per>0)*(a[...,2]>.72)*(a[...,1]>.52)*(a[...,0]>.40)*(a[...,0]<.80);P=np.where((peau>0)[...,None],mix(P,a,.75),P);P=mix(P,a,.18)
+    ci=np.ones((c.H,c.W,3),np.float32)*hx('#1b4a5c')
+    for x,y,q,h in((.16,.10,.30,'#235c6c'),(.62,.16,.36,'#2c6b78'),(.90,.05,.26,'#235c6c')):ci=mix(ci,hx(h),disque(c,x,y,q))
+    ci=mix(ci,hx('#f0c25a'),disque(c,.80,.115,.066));ci=ci.astype(np.float32).copy();r=np.random.default_rng(5)
+    for _ in range(20):etoile(ci,r.uniform(0,c.W),r.uniform(0,c.H*.45),r.uniform(9,24)*u,hx('#f4e4c4'),4,2*u)
+    P=np.where(c.ciel[...,None]>0,ci,P);k=np.where(c.lum+c.ciel>0,1,G(c.k,6*u));se=(bruit(c,1.6)*.10+bruit(c,5)*.07)*(1-.6*peau);s=SM(k+se,.30,.36);om=P*np.array([.74,.66,.70]);I=mix(om,P,s[...,None]);s2=SM(k+se*1.4,.88,.93)*c.per;I=mix(I,np.clip(P*1.05+.07,0,1),s2[...,None]*.7)
+    e,ei=bords(c,1.1,.7);cl=np.clip(G(e*c.per,.9*u)*1.5-.3,0,1);I=mix(I,I*.62,cl[...,None]*.55)
+    # impression : grain, manque d'encre au bord, leger decalage d'une couleur
+    J=I.copy();J[...,2]=remap(I[...,2],np.full_like(k,2.2*u),np.full_like(k,-1.4*u),c);I=J;gr=(bruit(c,1.0)*.030+bruit(c,2.6)*.024)*(1-.55*peau)+bruit(c,60)*.02;I=I*(1+gr[...,None]);tro=SM(bruit(c,1.3)+bruit(c,14)*.7,2.55,2.9);I=mix(I,hx('#f4e4c4'),(tro*(1-peau))[...,None]*.5);r=np.random.default_rng(8);I=I.astype(np.float32).copy()
+    for _ in range(38):etoile(I,r.uniform(0,c.W),r.uniform(0,c.H),r.uniform(5,11)*u,hx('#fdf4e0'),4,1.8*u)
+    ecrit(v,'cinquante',I)
+# --------------- bande dessinee gros nez : trait noir regulier, aplats francs, ombre bleue posee d'un bloc
+def gros(v):
+    c=charge(v);u=c.u;alb=cv2.bilateralFilter(c.alb.astype(np.float32),0,.10,5*u);alb=cv2.medianBlur((np.clip(sat(alb,1.32)*1.07+.02,0,1)*255).astype(np.uint8),2*int(2*u)+1).astype(np.float32)/255;ci=degrade(c,'#1d3f9c','#2f63c8','#5f9be6').astype(np.float32).copy();hal=disque(c,.83,.10,.115);ci=mix(ci,hx('#6fa8ec'),hal*.7);ci=mix(ci,hx('#fff6cf'),disque(c,.83,.10,.072));ci=ci.astype(np.float32).copy();r=np.random.default_rng(6)
+    for _ in range(34):cv2.circle(ci,(int(r.uniform(0,c.W)),int(r.uniform(0,c.H*.45))),int(r.uniform(1.6,3.6)*u),(1.,1.,1.),-1,cv2.LINE_AA)
+    fo=mix(alb,hx('#4a78c8'),.26);A=np.where(c.per[...,None]>0,alb,np.where(c.ciel[...,None]>0,ci,np.where(c.lum[...,None]>0,hx('#ffe45e')*np.ones_like(alb),fo)));k=np.where(c.lum+c.ciel>0,1,G(c.k,3.2*u));om=np.clip(A*np.array([.86,.62,.58])+np.array([.05,.0,.0]),0,1);I=mix(om,A,SM(k,.25,.265)[...,None])
+    e,ei=bords(c,1.2,.34);vr=np.clip(1+.35*bruit(c,30),.6,1.5);t=G(np.maximum(e,ei*.85)*c.per,1.15*u)*2.5*vr-.5;sil=np.clip(1.45-np.abs(G(c.per,2.6*u)-.45)*4.2,0,1);tf=np.clip(G(np.maximum(e,ei*.6)*(1-c.per),.85*u)*1.9-.35,0,1);I=mix(I,hx('#131a38'),(tf*(1-c.per))[...,None]*.85);I=mix(I,hx('#0d0b14'),np.clip(np.maximum(t,sil),0,1)[...,None]);f=flocons(c,60,3,8,.4);I=mix(I,np.ones(3),np.clip(f,0,1)[...,None]);ecrit(v,'gros',I)
 if __name__=='__main__':
     for n in sys.argv[2:]:globals()[n](sys.argv[1])
