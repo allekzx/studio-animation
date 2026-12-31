@@ -17,7 +17,7 @@ def pose(I,t):
         if k not in CA:CA[k]=bloc(*a,**q)
         c,a_=CA[k];return I*(1-a_*g)+c*a_*g
     for id,tx,a,b in S:
-        l=LI[id];d=l['end']-l['start'];u,v=l['start']+a*d-.03,l['start']+b*d+(.28 if b==1 else 0)
+        l=LI[id];d=l['end']-l['start'];u,v=l['start']+a*d-.03,(max(l['end'],l.get('sfin',0))+.28 if b==1 else l['start']+b*d)
         if u<=t<v:I=met(tx,tx,1440)
     if t<EV['ouvre']-.05:I=met('H',"Il reçoit une lettre|écrite il y a 20 ans.",250,f=P2,co=(255,222,92,255))
     F=LI['g0']['end']
