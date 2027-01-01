@@ -81,6 +81,8 @@ W=lp(bp(no(N),160,900),700)*(.5+.5*np.sin(tt*.8)**2)*.018
 en=np.sqrt(np.maximum(lp(V**2,6),0));du=1-.42*np.clip(en/.10,0,1)
 M[:N]*=np.interp(tt,[C-.2,C+.8,STOP-3.2,STOP-2.4],[1.15,2.1,2.1,1.5])
 r_=np.clip(np.minimum((tt-18.75)/.06,(20.3-tt)/.1),0,1);V=V*(1+.45*r_);B[:N]*=1-.6*r_;M[:N]*=1-.5*r_
+for u_,v_ in((33.05,34.95),(54.2,54.3)):
+    q_=np.clip(np.minimum((tt-u_)/.08,(v_-tt)/.12),0,1);B[:N]*=1-.55*q_;M[:N]*=1-.45*q_
 A=V*1.25+B[:N]*.95+W+(M[:N]+fftconvolve(M[:N],ir)[:N]*.35)*du*1.2;A=np.tanh(A*1.15)*.88
 x,_=sf.read('xmix5.wav');x=x[:,0];i=int(DEB*SR);j=int(.03*SR);A[:i]=x[:i];w=np.linspace(0,1,j);A[i:i+j]=x[i:i+j]*(1-w)+A[i:i+j]*w
 A=A[:int(STOP*SR)];k=int(.35*SR);A[-k:]*=np.linspace(1,0,k)**1.3;sf.write('fmix5.wav',np.stack([A,A],1),SR)

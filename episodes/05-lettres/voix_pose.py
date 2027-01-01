@@ -5,7 +5,7 @@ SR=24000
 for f in('tf5.json','tx5.json'):
     if not os.path.exists(f+'.v2'):shutil.copy(f,f+'.v2')
 F=json.load(open('tf5.json.v2'));X=json.load(open('tx5.json.v2'));LI={l['id']:l for l in F['lines']}
-ST={'j3':29.68,'j1':25.62,'j7':42.66,'e2':8.55,'g2':10.50,'j8':51.90,'k0':18.80,'g1':3.66}
+ST={'j3':29.68,'j1':25.62,'j7':42.66,'e2':8.55,'g2':10.60,'j8':51.90,'k0':18.85,'g1':3.66}
 N=F['N'];W=np.zeros(int(N/30*SR)+SR*2);M={k:np.zeros_like(W) for k in 'GEJDKM'};FIN={}
 for l in F['lines']:
     i=l['id']
