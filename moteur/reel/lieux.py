@@ -32,7 +32,7 @@ def cuisine():
     s.world.node_tree.nodes['Background'].inputs[0].default_value=(.012,.010,.009,1);CA=te+np.array([.9,.55,11.5]);camera(s,bl(CA),bl(te+np.array([-.05,-1.55,0])),62,bl(te+np.array([0,0,.5])),2.8);return s
 def maison():
     s=vide();rng=np.random.default_rng(9);h=Humain(expr={},**HUGO);c=np.array([.55,4.9,3.1]);P=h.saisir({},'R',c+np.array([-.44,.45,0]),(.35,.2,1),(1,0,.1),(-.6,-1,-.2),plis=(48,42,25),pouce=18,ecart=.16,av=.95);P=dict(P);P['upperarm01.L']=[((0,0,1),-32)]
-    h.pose(P);corps(h);yeux(h);coiffe_h(h,rng,'#150d09');haut(h,tissu('pull','#2b3038',700,.55),gros=.10,cou=6.98,pli=.17,bas=-3.);m,_=tasse(c);anse(m,c,2.4)
+    h.pose(P);corps(h);yeux(h);coiffe_h(h,rng,'#150d09');haut(h,tissu('pull','#2b3038',700,.55),gros=.10,cou=6.98,pli=.17,bas=-3.);col(h);m,_=tasse(c);anse(m,c,2.4)
     # façade (z = 7), fenêtre de la cuisine, porte, lampe ; dm
     crep=tissu('crepi','#8b8578',70,.9,.95);crep.node_tree.nodes['Bump'].inputs['Distance'].default_value=.006;Z=7.
     fx0,fx1,fy0,fy1=-6.5,7.5,-.3,12.;L=46
