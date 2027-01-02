@@ -36,7 +36,7 @@ def scene(expr,tete=(0,0),regard=(0,0),carte='/home/claude/studio-animation/trav
     P={'spine03':[((1,0,0),4)],'neck01':[((1,0,0),6)],'head':[((1,0,0),tete[1]),((0,1,0),tete[0])]}
     for c,a in(('L',np.radians(38)),('R',np.radians(146))):
         g=1 if c=='L' else -1;q=rim(a);ra=(q-Wc)/R;n=np.cross(e1,e2);P=h.saisir(P,c,q,n*.9+ra*.25,-ra,(g*.7,-1,-.1),plis=(42,58,38),pouce=25)
-    h.pose(P);corps(h,mouille=.1);yeux(h,regard=regard);coiffe_h(h,rng,'#150d09',n=42000);poils_h(h,rng)
+    h.pose(P);corps(h,mouille=.1);yeux(h,regard=regard);coiffe_h(h,rng,'#150d09',n=42000);poils_h(h,rng,'#150d09')
     haut(h,tissu('pull','#2b3038',700,.55),gros=.10,cou=6.98,pli=.17)
     # col côtelé
     col(h)
