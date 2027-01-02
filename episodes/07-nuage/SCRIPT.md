@@ -7,3 +7,4 @@ Règle : chaque plainte fait pleuvoir le petit nuage au-dessus de Norbert, et le
 5. Il y prend goût, dents serrées : « J'adore attendre. » « Quel beau retard. » Le nuage rétrécit, tout mignon, se pose sur son épaule.
 6. Le nuage disparaît. Grand soleil. Odette sourit. Il ferme les yeux, heureux. Silence.
 7. « … Fait un peu chaud, non ? » Odette ouvre son parapluie. Une goutte tombe sur le nez de Norbert. Coupe, retour au plan 1.
+Ajout (idée d'Alex du 02/01, vidéos interactives) : à la fin, le nuage regarde la caméra, texte « Écris ta dernière plainte, il t'écoute. » La plainte la plus drôle fait pleuvoir le nuage dans la vidéo suivante.
