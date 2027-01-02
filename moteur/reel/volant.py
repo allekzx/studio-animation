@@ -74,7 +74,7 @@ def scene(expr,tete=(0,0),regard=(0,0),carte='/home/claude/studio-animation/trav
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=1);o=bpy.context.object;Sv=np.array([v.co for v in o.data.vertices]);Sf=np.array([f.vertices for f in o.data.polygons]);bpy.data.objects.remove(o);GO=[];n=0
     while n<2600:
         u=rng.uniform(-4.,4.6);w=rng.uniform(.1,Lg);r=.0135*(1/rng.uniform(.05,1))**.66*rng.uniform(.6,1.1);d2=((u-uc)/1.0)**2+((w-vc)/1.25)**2
-        if d2<1 and (r>.022 or rng.random()<.72):continue
+        if d2<.8 or d2<1.2 and (r>.022 or rng.random()<.72):continue
         p=A0+ev*w+np.array([u,0,0]);GO.append((Sv*[r*rng.uniform(.85,1.1),r*rng.uniform(.95,1.35),r*.26])@np.array([[1.,0,0],ev,nv])+p);n+=1
     Gv=np.concatenate(GO);Gf=np.concatenate([Sf+i*len(Sv) for i in range(len(GO))]);o=maille('gouttes',bl(Gv),Gf.tolist(),eau)
     for k in range(9):

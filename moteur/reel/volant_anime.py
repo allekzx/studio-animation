@@ -61,7 +61,7 @@ at=co.data.attributes.new('repos','FLOAT_VECTOR','POINT');at.data.foreach_set('v
 for l in list(nt.links):
     if l.from_node.type=='TEX_COORD':nt.links.new(an.outputs['Vector'],l.to_socket)
 # iris plus clair, blanc légèrement cassé
-mo=iy.data.materials[0];nt=mo.node_tree;lk=[l for l in nt.links if l.to_socket.name=='Base Color'][0];hs=nt.nodes.new('ShaderNodeHueSaturation');hs.inputs['Saturation'].default_value=.72;hs.inputs['Value'].default_value=1.9;src=lk.from_socket;nt.links.new(src,hs.inputs['Color']);nt.links.new(hs.outputs[0],lk.to_socket)
+mo=iy.data.materials[0];nt=mo.node_tree;lk=[l for l in nt.links if l.to_socket.name=='Base Color'][0];hs=nt.nodes.new('ShaderNodeHueSaturation');hs.inputs['Hue'].default_value=.525;hs.inputs['Saturation'].default_value=.55;hs.inputs['Value'].default_value=1.9;src=lk.from_socket;nt.links.new(src,hs.inputs['Color']);nt.links.new(hs.outputs[0],lk.to_socket)
 # dents et langue
 for g,coul,ru in(('helper-upper-teeth','#d8cdb8',.25),('helper-lower-teeth','#cfc3ae',.25),('helper-tongue','#8c4a46',.4)):
     if g in FA:i,G=garde(FA[g],h.v);o=maille(g,bl(h.v[i]),G,mat(g,Base_Color=lin(coul),Roughness=ru,Subsurface_Weight=.2,Subsurface_Scale=.003),sub=1);REC.append((o,i))
@@ -81,7 +81,7 @@ def dans(u,w):   # pas de grosse goutte devant le visage
 def mobiles(t):
     G=[]
     for u,w,r,a in zip(nu,nw,nr,nt0):
-        k=np.clip((t-a)/.10,0,1)*(1+.5*np.exp(-max(0,t-a)*9));k=k*(.55 if dans(u,w) else 1);G.append((Sv*[r*k+1e-6,r*1.15*k+1e-6,r*.26*k+1e-6]))
+        k=np.clip((t-a)/.10,0,1)*(1+.5*np.exp(-max(0,t-a)*9));k=k*(0 if dans(u,w) else 1);G.append((Sv*[r*k+1e-6,r*1.15*k+1e-6,r*.26*k+1e-6]))
         G[-1]=G[-1]@np.array([e1,ev,nv])+A0+ev*w+e1*u
     for u,w,r,v,p in zip(cu_,cw_,cr,cv_,cp):
         y=w-v*(t+.35*np.sin(t*1.7+p)+.12*np.sin(t*5.1+p));x=u+.05*np.sin(y*3+p);r=r*(.5 if dans(x,y) else 1)
