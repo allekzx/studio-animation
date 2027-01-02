@@ -51,19 +51,19 @@ const piste=(o,fr)=>{const r={};for(const k in o)r[k]=ress(o[k],fr?.[k]??2.2);re
 const m1=f('n1')-d('n1');
 // ---- Norbert : yeux d'abord, tête ensuite, corps après
 const PN=piste({
- ry:[[0,.16],[d('o1')+.45,.34],[d('n1')+.1,.12],[d('n1')+.38*m1,.42],[EV.averse+.1,.0],[d('n2')+.1,.10],[EV.double,0],[d('o2')+.3,.28],[d('n3')-.15,-.08]],
- hx:[[0,.14],[.9,.18],[d('o1')+.5,.0],[d('n1'),-.08],[d('n1')+.38*m1,.02],[EV.averse+.02,.34],[EV.averse+.55,.10],[d('n2'),.02],[EV.double+.25,-.30],[d('o2')+.35,.06],[d('n3')-.1,-.22],[EV.eclair,.22],[EV.eclair+.35,.0]],
- hy:[[0,.02],[d('o1')+.35,.52],[d('n1')+.35,.44],[d('n1')+.36*m1,.30],[EV.averse,.0],[d('n2'),.06],[d('o2')+.28,.48],[d('n3')-.2,.0],[EV.eclair+.5,.0]],
- hz:[[0,.0],[d('o1')+.45,.07],[d('n1')+.2,-.08],[d('n1')+.55*m1,.06],[EV.averse,.0],[d('n2')+.3,-.09],[d('n2')+.9,.08],[EV.double,.0],[d('n3')+.3,.07],[d('n3')+.8,-.07],[EV.eclair,0]],
- bi:[[0,.95],[d('o1')+.3,.45],[d('n1'),.15],[d('n1')+.35*m1,1.05],[EV.averse,1.1],[d('n2'),.8],[EV.double+.25,-.35],[d('o2')+.3,.3],[d('n3')-.1,1.1],[EV.eclair,-.60]],
- bh:[[0,-.006],[d('o1')+.3,.010],[d('n1')+.1,.022],[d('n1')+.35*m1,-.004],[d('n2'),.0],[EV.double+.25,.026],[d('n3')-.1,-.002],[EV.eclair,.032]],
+ ry:[[0,.16],[d('o1')+.45,.34],[d('n1')+.1,.12],[d('n1')+.47*m1,.42],[EV.averse+.1,.0],[d('n2')+.1,.10],[EV.double,0],[d('o2')+.3,.28],[d('n3')-.15,-.08]],
+ hx:[[0,.14],[.9,.18],[d('o1')+.5,.0],[d('n1'),-.08],[d('n1')+.47*m1,.02],[EV.averse+.02,.34],[EV.averse+.55,.10],[d('n2'),.02],[EV.double+.25,-.30],[d('o2')+.35,.06],[d('n3')-.1,-.22],[EV.eclair,.22],[EV.eclair+.35,.0]],
+ hy:[[0,.02],[d('o1')+.35,.52],[d('n1')+.35,.44],[d('n1')+.46*m1,.30],[EV.averse,.0],[d('n2'),.06],[d('o2')+.28,.48],[d('n3')-.2,.0],[EV.eclair+.5,.0]],
+ hz:[[0,.0],[d('o1')+.45,.07],[d('n1')+.2,-.08],[d('n1')+.66*m1,.06],[EV.averse,.0],[d('n2')+.3,-.09],[d('n2')+.9,.08],[EV.double,.0],[d('n3')+.3,.07],[d('n3')+.8,-.07],[EV.eclair,0]],
+ bi:[[0,.95],[d('o1')+.3,.45],[d('n1'),.15],[d('n1')+.45*m1,1.05],[EV.averse,1.1],[d('n2'),.8],[EV.double+.25,-.35],[d('o2')+.3,.3],[d('n3')-.1,1.1],[EV.eclair,-.60]],
+ bh:[[0,-.006],[d('o1')+.3,.010],[d('n1')+.1,.022],[d('n1')+.45*m1,-.004],[d('n2'),.0],[EV.double+.25,.026],[d('n3')-.1,-.002],[EV.eclair,.032]],
  sm:[[0,-.95],[d('n1'),-.3],[EV.averse,-1],[d('n2'),-.5],[EV.double,-.2],[d('o2')+.3,-.9],[d('n3')-.1,-.5],[EV.eclair,-.1]],
  op:[[0,.52],[1.0,.60],[d('o1')+.25,.80],[d('n1'),.98],[EV.averse,.10],[EV.averse+.6,.72],[d('n2'),.92],[EV.double+.2,1.08],[d('o2')+.2,.75],[d('n3')-.1,1.05],[EV.eclair,1.12]],
- lx:[[0,.0],[d('o1')+.20,.75],[d('n1')+.3,.55],[d('n1')+.33*m1,.8],[EV.averse,.0],[d('o2')+.15,.75],[d('n3')-.25,.0]],
- ly:[[0,-.1],[1.0,.70],[1.7,.0],[d('o1')+.2,-.1],[d('n1')+.33*m1,.30],[EV.averse,-.2],[EV.double+.05,.85],[d('o2')+.15,-.1],[d('n3')-.25,.85],[EV.eclair,.1]],
- dr:[[0,0],[d('n1')+.30*m1,1],[EV.averse-.15,0],[d('n2')-.05,.55],[EV.double+.3,0],[d('n3')-.12,1.0],[EV.eclair+.55,.12]],      // bras droit de l'écran levé
- ga:[[0,0],[d('n1')-.02,.35],[d('n1')+.28*m1,0],[d('n2')-.05,.55],[EV.double+.3,0],[d('n3')-.12,1.0],[EV.eclair+.55,.12]],
- doigt:[[0,0],[d('n1')+.30*m1,1],[EV.averse-.1,0]],
+ lx:[[0,.0],[d('o1')+.20,.75],[d('n1')+.3,.55],[d('n1')+.44*m1,.8],[EV.averse,.0],[d('o2')+.15,.75],[d('n3')-.25,.0]],
+ ly:[[0,-.1],[1.0,.70],[1.7,.0],[d('o1')+.2,-.1],[d('n1')+.44*m1,.30],[EV.averse,-.2],[EV.double+.05,.85],[d('o2')+.15,-.1],[d('n3')-.25,.85],[EV.eclair,.1]],
+ dr:[[0,0],[d('n1')+.42*m1,1],[EV.averse-.15,0],[d('n2')-.05,.55],[EV.double+.3,0],[d('n3')-.12,1.0],[EV.eclair+.55,.12]],      // bras droit de l'écran levé
+ ga:[[0,0],[d('n1')-.02,.35],[d('n1')+.40*m1,0],[d('n2')-.05,.55],[EV.double+.3,0],[d('n3')-.12,1.0],[EV.eclair+.55,.12]],
+ doigt:[[0,0],[d('n1')+.42*m1,1],[EV.averse-.1,0]],
  tass:[[0,0],[EV.averse,.10],[EV.averse+.30,.03],[d('n2'),-.03],[EV.double,0],[d('n3')-.28,.07],[d('n3')-.08,-.06],[EV.eclair,.09],[EV.eclair+.2,0]]},{op:5,bi:4,bh:4,lx:6,ly:6,dr:2.6,ga:2.6,tass:3.4,hx:2.8,hy:2.4,ry:1.5});
 const PO_=piste({ry:[[0,-.36],[d('o1')-.5,-.30],[EV.averse,-.30],[EV.double+.15,-.12],[d('o2'),-.42]],hx:[[0,-.10],[d('o1')-.35,.06],[d('n1'),.02],[EV.averse+.1,-.14],[EV.double+.05,-.30],[d('o2')-.1,.06],[d('n3')+.2,.0]],hy:[[0,-.22],[d('o1')-.4,-.42],[EV.averse,-.30],[d('o2')-.1,-.46]],hz:[[0,.07],[d('o1')+.2,-.08],[d('o1')+.9,.10],[d('n1')+1,.03],[EV.double,.0],[d('o2')+.1,-.07],[d('o2')+.7,.05]],
  bi:[[0,-.35],[d('o1')-.1,-.10],[d('n1')+.6,-.5],[EV.double,-.9],[d('o2')-.1,.55],[d('n3'),-.2]],bh:[[0,.012],[d('o1')-.1,.020],[EV.double,.032],[d('o2')-.1,.004],[d('n3'),.02]],sm:[[0,.6],[d('o1')-.2,.95],[EV.double,-.1],[d('o2'),.0],[d('n3'),-.3]],op:[[0,1],[d('o1')+.3,.82],[d('n1'),1],[EV.double,1.12],[d('o2'),.95],[d('n3'),1.1]],lx:[[0,-.5],[d('o1')-.5,-.6],[EV.double,-.6]],ly:[[0,.6],[d('o1')-.55,.05],[EV.averse+.05,.5],[EV.double,.85],[d('o2')-.2,.05],[d('n3')+.4,.6]],
@@ -85,7 +85,7 @@ const PLANS=[[0,(u,t)=>vue(-.04*K,1.08*K-.0*u,(2.90-.055*u)*K,.10*K*Math.sin(t*.
 window.pose=t=>{let p=0;PLANS.forEach((q,i)=>{if(t>=q[0])p=i});const A=Object.fromEntries(Object.entries(PN).map(([k,g])=>[k,g(t)])),o=Object.fromEntries(Object.entries(PO_).map(([k,g])=>[k,g(t)])),en=env('N',t),eo=env('O',t),ac=env('N',t-.05),ao=env('O',t-.05),re=Math.sin(t*2.3)*.5+.5,fr=t>EV.averse&&t<d('n3')?.010*Math.sin(t*47):0;
  // Norbert
  N.G.position.set(nx,0,0);N.G.rotation.set(0,A.ry+.012*bruit(t,1),.010*bruit(t,2)+fr*.5);N.G.scale.set(1+A.tass*.45,1-A.tass+.004*re,1+A.tass*.45);N.H.rotation.set(A.hx-.07*ac+.02*bruit(t,3),A.hy-A.ry*.4+.03*bruit(t,4),A.hz+.05*(ac-.3)*(ac>.1)*Math.sin(t*5)+fr,'YXZ');N.G.updateMatrixWorld(true);
- N.visage({open:Math.max(.0,A.op*clin(t,[.55,1.85,d('o1')+.9,d('n1')+.28*m1,d('n2')-.12,d('o2')+.85])),bi:A.bi+.15*en,bh:A.bh+.006*en,smile:A.sm,talk:Math.min(1,en*1.05)*(t>d('n3')-.1&&t<EV.eclair?1.15:1)+(t>EV.eclair?.20*Math.exp(-(t-EV.eclair)*1.5):0),wide:.35+.35*Math.sin(t*9),lx:A.lx,ly:A.ly});
+ N.visage({open:Math.max(.0,A.op*clin(t,[.55,1.85,d('o1')+.9,d('n1')+.40*m1,d('n2')-.12,d('o2')+.85])),bi:A.bi+.15*en,bh:A.bh+.006*en,smile:A.sm,talk:Math.min(1,en*1.05)*(t>d('n3')-.1&&t<EV.eclair?1.15:1)+(t>EV.eclair?.20*Math.exp(-(t-EV.eclair)*1.5):0),wide:.35+.35*Math.sin(t*9),lx:A.lx,ly:A.ly});
  const re0=(s,a=0)=>V(s*(N.J.sh[0]+.05*K)+.012*K*bruit(t,7+s),N.J.sh[1]-RN*.93+.01*K*re,.05*K+.02*K*bruit(t,9+s)),cri=liss((t-d('n3')+.25)/.3),sec=.018*K*Math.sin(t*21)*(en>.1?1:0)*cri;
  const pt=V(N.J.sh[0]+.30*K,N.J.sh[1]+.24*K+.02*K*ac,.10*K),lev=V(N.J.sh[0]+.15*K,N.J.sh[1]+.05*K+sec,.24*K),dw=Math.max(0,Math.min(1,A.doigt));
  brasM(N,1,re0(1),lev.clone().lerp(pt,dw),A.dr,V(.9,0,-.4),V(.9,-.9,-.1),dw>.5?new T.Euler(PI*.62,.0,1.25):new T.Euler(PI*.96,.5,.35));brasM(N,0,re0(-1),V(-N.J.sh[0]-.15*K,N.J.sh[1]+.04*K+sec,.24*K),A.ga,V(-.9,0,-.4),V(-.9,-.9,-.1),new T.Euler(PI*.96,-.5,-.35));

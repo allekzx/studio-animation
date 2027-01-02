@@ -9,7 +9,7 @@ def bloc(l,y,f=P,co=(255,255,255,255),bo=(24,34,66,255),ep=10,rot=0):
     if rot:im=im.rotate(rot,center=(540,y),resample=Image.BICUBIC)
     if W!=1080:im=im.resize((W,H),Image.LANCZOS)
     a=np.array(im).astype(np.float32)/255;return a[...,[2,1,0]],a[...,3:]
-JA=(255,222,92,255);S=[('o1','Vous vous êtes|plaint, vous.',0,1),('n1','Moi ? Jamais.',0,.34),('n1',"C'est ce bus qui est",.34,.66),('n1','toujours en retard !',.66,1),('n2','Et en plus|je suis mouillé !',0,1),('o2','Arrêtez de parler !',0,1),('n3','On peut plus|rien dire !',0,1)];CA={}
+JA=(255,222,92,255);S=[('o1','Vous vous êtes|plaint, vous.',0,1),('n1','Moi ? Jamais.',0,.44),('n1',"C'est ce bus|qui est toujours en retard !",.44,1),('n2','Et en plus|je suis mouillé !',0,1),('o2','Arrêtez de parler !',0,1),('n3','On peut plus|rien dire !',0,1)];CA={}
 def textes(I,t):
     def met(k,*a,g=1.,**q):
         if k not in CA:CA[k]=bloc(*a,**q)
